@@ -94,22 +94,22 @@ function currentBranch(cwd) {
 }
 
 /**
- * Checks whether a branch exists on a remote. Unknown counts as existing, so the push is blocked.
+ * Checks whether a remote has any branch. Unknown counts as having one, so the push is blocked.
+ * A protected branch may be pushed only to an empty remote: the first push of a new repository.
  * @param {string} cwd Directory to run Git in.
  * @param {string} remote Remote name or URL.
- * @param {string} branch Branch name.
- * @returns {boolean} False only when the remote answered and has no such branch.
+ * @returns {boolean} False only when the remote answered and has no branches.
  */
-function remoteHasBranch(cwd, remote, branch) {
+function remoteHasBranches(cwd, remote) {
   try {
-    execFileSync('git', ['ls-remote', '--exit-code', '--heads', remote, branch], {
+    execFileSync('git', ['ls-remote', '--exit-code', '--heads', remote], {
       cwd,
       stdio: 'ignore',
       timeout: 15000,
     });
     return true;
   } catch (error) {
-    return error.status !== 2; // Exit code 2: the remote has no matching branch.
+    return error.status !== 2; // Exit code 2: the remote has no branches.
   }
 }
 
@@ -205,7 +205,7 @@ export function check(command, cwd) {
         let dst = destination(spec);
         if (dst === 'HEAD') dst = branchIn(dir) ?? 'HEAD';
         // Creating main on an empty remote (the first push of a new repository) is allowed.
-        if (PROTECTED.has(dst) && remoteHasBranch(dir, remote, dst)) {
+        if (PROTECTED.has(dst) && remoteHasBranches(dir, remote)) {
           return `Pushing to ${dst} is not allowed. Push your branch and open a pull request.`;
         }
         const isTag = dst.startsWith('refs/tags/') || /^v\d/u.test(dst);
@@ -215,7 +215,7 @@ export function check(command, cwd) {
       }
       if (refspecs.length === 0) {
         const b = branchIn(dir);
-        if (b && PROTECTED.has(b) && remoteHasBranch(dir, remote, b)) {
+        if (b && PROTECTED.has(b) && remoteHasBranches(dir, remote)) {
           return `Pushing ${b} is not allowed. Push a feature branch instead.`;
         }
       }
