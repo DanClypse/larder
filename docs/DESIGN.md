@@ -178,6 +178,7 @@ Every runtime and development dependency the plan adds. Versions are the minimum
 | `dexie`                                           | 4.4               | Apache 2.0 | web             | D-06                                                        |
 | `barcode-detector`                                | 3.2               | MIT        | web             | D-09 (brings `zxing-wasm` 3.1, MIT)                         |
 | `workbox-window`                                  | 7.4               | MIT        | web             | D-04, service worker updates                                |
+| `workbox-precaching`, `workbox-routing`           | 7.4               | MIT        | web             | D-04, the service worker's precache and app shell route     |
 | `fastify`                                         | 5.12              | MIT        | server          | D-07                                                        |
 | `@fastify/type-provider-typebox`, `typebox`       | 6.3, 1.4          | MIT        | server, domain  | D-07, schemas and types                                     |
 | `@fastify/cookie`, `@fastify/static`              | 11.1, 11.0        | MIT        | server          | D-07, sessions and the built client                         |

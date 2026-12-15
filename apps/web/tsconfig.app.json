@@ -13,5 +13,10 @@
     "noEmit": true
   },
   "include": ["src"],
-  "references": [{ "path": "../../packages/domain" }]
+  "references": [
+    {
+      "path": "../../packages/domain"
+    }
+  ],
+  "exclude": ["src/sw.ts"]
 }
