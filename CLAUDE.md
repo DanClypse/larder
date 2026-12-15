@@ -52,7 +52,8 @@ Run `git status`, check the branch, `gh pr list --author @me` and the open issue
 
 - `npm run check`: everything (`check:kit`, then `check:project`). Run before every push.
 - `npm run check:kit`: kit guardrails (ESLint on JavaScript and TypeScript, Prettier, text style, kit tests). Same in every stack.
-- `npm run check:project`: `npm run build`, which type checks every workspace (`npm run typecheck`, `tsc --build`) and builds the client with Vite.
+- `npm run check:project`: `npm run build` (type check every workspace with `tsc --build`, build the client with Vite), then `npm test` (Vitest in each workspace).
+- `npm run test:e2e`: Playwright end-to-end tests against the built client (CI job `e2e`). Run it after `npm run build` when a change touches the client or server.
 - `npm run format`: apply Prettier.
 
 ## Git workflow (hard rules)
