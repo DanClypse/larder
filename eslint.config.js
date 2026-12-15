@@ -82,6 +82,8 @@ export default defineConfig([
         },
       ],
       'jsdoc/require-hyphen-before-param-description': ['error', 'never'],
+      // TSDoc names the thrown class with `@throws {@link ErrorClass}`, not a type in braces.
+      'jsdoc/require-throws-type': 'off',
     },
   },
   {

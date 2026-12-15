@@ -6,17 +6,17 @@ Start here to find your way around the code. Keep this file short and current: i
 
 npm workspaces, built together by `npm run build` (`tsc --build`, then Vite for the client). The modules each workspace will hold are listed in `docs/DESIGN.md`.
 
-| Path                 | Purpose                                                                                                     |
-| -------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `packages/domain/`   | `@larder/domain`: rules shared by server and client, pure TypeScript with no dependencies.                  |
-| `apps/server/`       | `@larder/server`: the API server on Node.js.                                                                |
-| `apps/web/`          | `@larder/web`: the React client, built by Vite into `apps/web/dist`.                                        |
-| `*/test/`            | Vitest unit and property tests (fast-check) of each workspace, each with its own `tsconfig.json`.           |
-| `e2e/`               | Playwright end-to-end tests; `e2e/fixtures.ts` blocks requests to other hosts (AC-64) and runs axe (AC-62). |
-| `tsconfig.base.json` | Strict compiler settings every workspace extends.                                                           |
-| `scripts/`           | Project scripts run by npm and Git hooks.                                                                   |
-| `tools/`             | Kit tooling: text style rules, ESLint plugin, kit tests (`tools/test/`).                                    |
-| `.claude/`           | Instructions, skills and hooks for Claude Code.                                                             |
+| Path                 | Purpose                                                                                                                                                                                      |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/domain/`   | `@larder/domain`: rules shared by server and client, pure TypeScript with no dependencies.                                                                                                   |
+| `apps/server/`       | `@larder/server`: Fastify app (`src/app.ts`: API under `/api/v1`, the built client, security headers), configuration from `LARDER_*` variables (`src/config.ts`), entry point `src/main.ts`. |
+| `apps/web/`          | `@larder/web`: the React client, built by Vite into `apps/web/dist`.                                                                                                                         |
+| `*/test/`            | Vitest unit and property tests (fast-check) of each workspace, each with its own `tsconfig.json`.                                                                                            |
+| `e2e/`               | Playwright end-to-end tests; `e2e/fixtures.ts` blocks requests to other hosts (AC-64) and runs axe (AC-62).                                                                                  |
+| `tsconfig.base.json` | Strict compiler settings every workspace extends.                                                                                                                                            |
+| `scripts/`           | Project scripts run by npm and Git hooks.                                                                                                                                                    |
+| `tools/`             | Kit tooling: text style rules, ESLint plugin, kit tests (`tools/test/`).                                                                                                                     |
+| `.claude/`           | Instructions, skills and hooks for Claude Code.                                                                                                                                              |
 
 ## Flows
 

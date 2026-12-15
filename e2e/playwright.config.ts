@@ -2,8 +2,8 @@ import { defineConfig, devices } from '@playwright/test';
 
 const inCi = Boolean(process.env.CI);
 
-// End-to-end tests against the built client, in the three browser engines and on phone profiles
-// (AC-67). Run `npm run build` first; `npm run test:e2e` starts the preview server.
+// End-to-end tests against the Larder server and the built client, in the three browser engines
+// and on phone profiles (AC-67). Run `npm run build` first; `npm run test:e2e` starts the server.
 export default defineConfig({
   testDir: './tests',
   forbidOnly: inCi,
@@ -14,9 +14,14 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   webServer: {
-    command: 'npm run preview --workspace @larder/web -- --port 4173 --strictPort',
+    command: 'node apps/server/dist/main.js',
     cwd: '..',
-    url: 'http://localhost:4173',
+    env: {
+      LARDER_PORT: '4173',
+      LARDER_DATA_DIR: 'e2e/test-results/data',
+      LARDER_LOG_LEVEL: 'warn',
+    },
+    url: 'http://localhost:4173/api/v1/health',
     reuseExistingServer: !inCi,
   },
   projects: [

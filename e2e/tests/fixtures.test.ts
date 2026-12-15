@@ -3,8 +3,10 @@ import { expect, test } from '../fixtures.ts';
 test.describe('AC-64 harness: requests to other hosts', () => {
   test.use({ allowOutsideRequests: true });
 
+  // A blank page has no Content Security Policy, so the request reaches the fixture; on Larder's
+  // own pages the policy blocks it first (see csp.test.ts).
   test('are blocked and recorded', async ({ page, outsideRequests }) => {
-    await page.goto('/');
+    await page.setContent('<p>Network test</p>');
     const reached = await page.evaluate(async () => {
       try {
         await fetch('https://example.com/larder-network-test');
