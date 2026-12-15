@@ -1,0 +1,13 @@
+# Block pushes that update main or master. Creating them in an empty remote is allowed.
+zero=0000000000000000000000000000000000000000
+while read -r local_ref local_sha remote_ref remote_sha; do
+  case "$remote_ref" in
+    refs/heads/main | refs/heads/master)
+      if [ "$remote_sha" != "$zero" ]; then
+        echo "Pushing to ${remote_ref#refs/heads/} is blocked. Push a branch and open a pull request." >&2
+        exit 1
+      fi
+      ;;
+  esac
+done
+exit 0

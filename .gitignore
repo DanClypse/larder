@@ -1,0 +1,18 @@
+node_modules/
+coverage/
+dist/
+build/
+*.log
+.DS_Store
+
+# Secrets never enter Git. Commit an .env.example with placeholder values instead.
+.env
+.env.*
+!.env.example
+
+# Local logs and exports the user asked for. Never committed.
+.local/
+
+# Personal Claude Code files.
+CLAUDE.local.md
+.claude/settings.local.json

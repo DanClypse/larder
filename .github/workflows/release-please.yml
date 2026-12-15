@@ -1,0 +1,23 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    steps:
+      # Opens or updates the release PR. Merging that PR tags the version and publishes a release.
+      # With the default GITHUB_TOKEN, CI does not run on the release PR. Add a fine-grained token
+      # as the secret RELEASE_PLEASE_TOKEN so required checks run there (see CONTRIBUTING.md).
+      - uses: googleapis/release-please-action@v5
+        with:
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json

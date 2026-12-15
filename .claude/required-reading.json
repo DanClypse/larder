@@ -1,0 +1,45 @@
+{
+  "$comment": "Files Claude Code must read in full, in the current session, before the matching actions. Enforced by .claude/hooks/required-reading.mjs. Add language and domain rules here when a project adds them.",
+  "rules": [
+    {
+      "before": ["Bash:git commit", "Bash:gh pr create", "Bash:gh issue create"],
+      "read": ["CONTRIBUTING.md", ".claude/skills/git-workflow/SKILL.md"]
+    },
+    {
+      "before": [
+        "Write:docs/SPEC.md",
+        "Write:docs/DESIGN.md",
+        "Write:docs/flows/**",
+        "Bash:gh issue create",
+        "Bash:gh project",
+        "Bash:gh api"
+      ],
+      "read": [
+        ".claude/skills/roadmap/SKILL.md",
+        ".claude/skills/roadmap/spec.md",
+        ".claude/skills/roadmap/design.md",
+        ".claude/skills/roadmap/github.md",
+        "docs/SPEC.md",
+        "docs/DESIGN.md"
+      ]
+    },
+    {
+      "before": [
+        "Write:CLAUDE.md",
+        "Write:CONTRIBUTING.md",
+        "Write:package.json",
+        "Write:.claude/**",
+        "Write:.github/**",
+        "Write:.husky/**",
+        "Write:tools/**",
+        "Write:scripts/**",
+        "Write:release-please-config.json"
+      ],
+      "read": [".claude/skills/project-setup/SKILL.md", "CONTRIBUTING.md"]
+    },
+    {
+      "before": ["Write:**/*.js", "Write:**/*.mjs", "Write:**/*.cjs"],
+      "read": [".claude/rules/javascript.md"]
+    }
+  ]
+}

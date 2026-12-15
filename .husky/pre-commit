@@ -1,0 +1,7 @@
+# Block commits on main (except the first commit of a new repository), then lint staged files.
+branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null || true)
+if git rev-parse --verify --quiet HEAD >/dev/null && { [ "$branch" = "main" ] || [ "$branch" = "master" ]; }; then
+  echo "Commits on $branch are blocked. Create a branch: git switch -c <type>/<issue>-<short-name>" >&2
+  exit 1
+fi
+npx --no -- lint-staged

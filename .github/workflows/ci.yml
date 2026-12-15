@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Lint, format check, text style check and tests. Required by the main ruleset.
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+
+  # The PR title and body become the squash commit on main, so they follow the commit rules.
+  pr-meta:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Check PR title and body
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          IS_BOT: ${{ github.event.pull_request.user.type == 'Bot' }}
+          COMMITLINT_BOT: ${{ github.event.pull_request.user.type == 'Bot' }}
+        run: |
+          printf '%s\n' "$PR_TITLE" | npx --no -- commitlint
+          # Bot PRs (Dependabot) quote upstream release notes, so only their title is checked.
+          if [ "$IS_BOT" != "true" ]; then
+            printf '%s\n\n%s\n' "$PR_TITLE" "$PR_BODY" > "$RUNNER_TEMP/pr-message.txt"
+            node scripts/check-text.mjs --message "$RUNNER_TEMP/pr-message.txt"
+          fi

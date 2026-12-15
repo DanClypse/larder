@@ -1,0 +1,2 @@
+# Enforce Conventional Commits, then the project's text style.
+npx --no -- commitlint --edit "$1" && node scripts/check-text.mjs --message "$1"

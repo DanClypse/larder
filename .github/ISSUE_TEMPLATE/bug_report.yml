@@ -1,0 +1,32 @@
+name: Bug report
+description: Something in main does not work as documented.
+labels: [bug]
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      description: File, function or screen, plus the version or commit.
+      placeholder: src/auth/login.js loginUser, v1.4.0
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: Call loginUser with an empty email.
+    validations:
+      required: true
+  - type: input
+    id: expected
+    attributes:
+      label: Expected
+    validations:
+      required: true
+  - type: input
+    id: actual
+    attributes:
+      label: Actual
+      description: Include the error message if there is one.
+    validations:
+      required: true
