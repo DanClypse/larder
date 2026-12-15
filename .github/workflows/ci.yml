@@ -14,14 +14,27 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Lint, format check, text style check and tests. Required by the main ruleset.
+  # Lint, format check, text style check, type check, build and tests on the Node.js version in
+  # .nvmrc (24). Required by the main ruleset, so its name stays `check`.
   check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+
+  # The same check on the next LTS line (D-15, RISK-13); a failure here blocks moving to Node 26.
+  check-node-26:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
           cache: npm
       - run: npm ci
       - run: npm run check
@@ -34,7 +47,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: npm
       - run: npm ci
       - name: Check PR title and body
