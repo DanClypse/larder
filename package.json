@@ -1,6 +1,6 @@
 {
   "name": "my-project",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Starter project with a guarded Git workflow for humans and Claude Code.",
   "private": true,
   "type": "module",
