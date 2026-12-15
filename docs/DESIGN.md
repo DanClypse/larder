@@ -190,7 +190,7 @@ Every runtime and development dependency the plan adds. Versions are the minimum
 | `vitest`                                    | 5.1        | MIT        | domain, server  | D-13                                                        |
 | `fast-check`                                | 4.11       | MIT        | domain, server  | D-13                                                        |
 | `@playwright/test`                          | 1.66       | Apache 2.0 | e2e             | D-13                                                        |
-| `@axe-core/playwright`                      | 4.14       | MPL 2.0    | e2e (dev only)  | D-13, pending issue #9                                      |
+| `@axe-core/playwright`                      | 4.14       | MPL 2.0    | e2e (dev only)  | D-13, accepted for development only in issue #9             |
 | `autocannon`                                | 9.0        | MIT        | perf (dev only) | D-13                                                        |
 
 ## Risks
