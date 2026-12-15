@@ -71,21 +71,24 @@ test('AC-40: Chromium finds the app installable', async ({ page, context, browse
   expect(installabilityErrors).toEqual([]);
 });
 
-test('AC-41, AC-64: after one online visit the app starts offline, under the same Content Security Policy', async ({
-  page,
-  context,
-}) => {
-  await openControlled(page, '/');
-  await context.setOffline(true);
+copiedClientTest(
+  'AC-41, AC-64: after one online visit the app starts offline, under the same Content Security Policy',
+  async ({ page, context, browserName, stopServer }) => {
+    await openControlled(page, '/');
+    // Firefox's offline switch fails navigations before the service worker sees them, which a
+    // real offline device does not; there the server goes away instead.
+    if (browserName === 'firefox') await stopServer();
+    else await context.setOffline(true);
 
-  const response = await page.goto('/');
-  expect(response?.headers()['content-security-policy']).toContain("default-src 'self'");
-  await expect(page.getByRole('heading', { level: 1, name: 'Larder' })).toBeVisible();
+    const response = await page.goto('/');
+    expect(response?.headers()['content-security-policy']).toContain("default-src 'self'");
+    await expect(page.getByRole('heading', { level: 1, name: 'Larder' })).toBeVisible();
 
-  // A deep link opens from the cache as well, and the client routes it.
-  await page.goto('/no-such-view');
-  await expect(page.getByRole('heading', { level: 1, name: 'Page not found' })).toBeVisible();
-});
+    // A deep link opens from the cache as well, and the client routes it.
+    await page.goto('/no-such-view');
+    await expect(page.getByRole('heading', { level: 1, name: 'Page not found' })).toBeVisible();
+  },
+);
 
 test('AC-41: the precached app shell stays under 2 MB', async ({ page }) => {
   await openControlled(page, '/');
