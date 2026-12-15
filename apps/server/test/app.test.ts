@@ -2,14 +2,18 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import type { FastifyInstance } from 'fastify';
+import type { Kysely } from 'kysely';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { buildApp, CONTENT_SECURITY_POLICY } from '../src/app.ts';
 import { loadConfig } from '../src/config.ts';
+import { openDatabase } from '../src/db/database.ts';
+import type { Database } from '../src/db/schema.ts';
 import { ApiError } from '../src/errors.ts';
 
 const config = { ...loadConfig({}), logLevel: 'silent' as const };
 let clientDir: string;
 let app: FastifyInstance;
+let db: Kysely<Database>;
 
 beforeAll(async () => {
   // A stand-in for apps/web/dist: the app shell and one asset.
@@ -17,7 +21,8 @@ beforeAll(async () => {
   writeFileSync(path.join(clientDir, 'index.html'), '<!doctype html><title>Larder</title>');
   mkdirSync(path.join(clientDir, 'assets'));
   writeFileSync(path.join(clientDir, 'assets', 'app.js'), 'export {};');
-  app = await buildApp({ config, clientDir });
+  db = await openDatabase<Database>({ path: ':memory:' });
+  app = await buildApp({ config, db, clientDir });
   app.get('/api/v1/test/expected-error', () => {
     throw new ApiError(409, 'conflict', 'Planted conflict.');
   });
@@ -29,6 +34,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await app.close();
+  await db.destroy();
   rmSync(clientDir, { recursive: true, force: true });
 });
 

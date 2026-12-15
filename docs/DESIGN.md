@@ -46,7 +46,7 @@ The sync protocol in detail: [flows/sync.md](flows/sync.md).
 
 ### Server (SQLite)
 
-- `accounts` (id, username, scrypt hash, created), `sessions` (SHA-256 of token, account, expiry), `sign_in_failures` (account, time) for AC-10, `invites` (SHA-256 of code, household, role, expiry, used).
+- `accounts` (id, username, scrypt hash, administrator flag, created), `sessions` (SHA-256 of token, account, expiry), `sign_in_failures` (account, time) for AC-10, `invites` (SHA-256 of code, household, role, expiry, used).
 - `households` (id, name, settings JSON, `seq`: last sequence number), `memberships` (household, account, role).
 - Data tables, one per kind: `locations`, `products`, `barcodes`, `lots`, `recipes`, `recipe_ingredients`, `plan_entries`, `list_lines`. Every row has `household_id`, `id` (UUID made on the client), `version` (the `seq` of its last change), `field_versions` (JSON: field name to `seq`), `deleted_at` and `pending_delete`.
 - `conflicts` (household, record, field, value, from device, `seq`): conflict copies until a member resolves them (AC-46).
@@ -85,7 +85,7 @@ The same records as the server sends them, the outbox (operations not yet acknow
 
 - Fastify with TypeBox schemas validates every request and response. Errors are JSON `{ code, message }` with stable `code` values the client maps to text.
 - Every data route goes through one `authorize(account, household, action)` check (REQ-SEC-01), tested for each route.
-- Sessions: a random 32 byte token in an `HttpOnly`, `Secure`, `SameSite=Lax` cookie; only its SHA-256 is stored. Mutating requests must carry a matching `Origin`.
+- Sessions: a random 32 byte token in an `HttpOnly`, `SameSite=Lax` cookie, `Secure` when `LARDER_PUBLIC_URL` is https; only its SHA-256 is stored. Mutating requests must carry a matching `Origin`.
 - Passwords: `crypto.scrypt` with a per-account salt (no native dependency).
 
 ### Background work

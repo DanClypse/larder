@@ -1,3 +1,5 @@
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
 
 const inCi = Boolean(process.env.CI);
@@ -14,11 +16,13 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   webServer: {
-    command: 'node apps/server/dist/main.js',
+    // The server starts on an empty data directory outside Playwright's output folder.
+    command:
+      'node -e "require(\'node:fs\').rmSync(process.env.LARDER_DATA_DIR, { recursive: true, force: true })" && node apps/server/dist/main.js',
     cwd: '..',
     env: {
       LARDER_PORT: '4173',
-      LARDER_DATA_DIR: 'e2e/test-results/data',
+      LARDER_DATA_DIR: path.join(tmpdir(), 'larder-e2e'),
       LARDER_LOG_LEVEL: 'warn',
     },
     url: 'http://localhost:4173/api/v1/health',

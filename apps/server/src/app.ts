@@ -1,10 +1,14 @@
+import fastifyCookie from '@fastify/cookie';
 import fastifyStatic from '@fastify/static';
 import type { TypeBoxTypeProvider } from '@fastify/type-provider-typebox';
 import { PROTOCOL_VERSION } from '@larder/domain';
 import Fastify, { type FastifyInstance } from 'fastify';
+import type { Kysely } from 'kysely';
 import { Type } from 'typebox';
 import type { Config } from './config.js';
+import type { Database } from './db/schema.js';
 import { ApiError } from './errors.js';
+import { registerSetupRoutes } from './setup/routes.js';
 
 /**
  * Content Security Policy for every response. Only the Larder origin may serve scripts,
@@ -29,6 +33,8 @@ export const CONTENT_SECURITY_POLICY = [
 export interface AppOptions {
   /** Validated server configuration. */
   config: Config;
+  /** The open database, from `openDatabase`. The caller closes it. */
+  db: Kysely<Database>;
   /** Directory of the built client (`apps/web/dist`); without it only the API is served. */
   clientDir?: string | undefined;
 }
@@ -36,7 +42,7 @@ export interface AppOptions {
 /**
  * Builds the Fastify app: the API under `/api/v1` and the built client, from one origin (D-14).
  * Every response carries the security headers; every error body is `{ code, message }`.
- * @param options Configuration and the client directory.
+ * @param options Configuration, database and the client directory.
  * @returns The app, ready to `listen` or to answer `inject` calls in tests.
  */
 export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
@@ -65,6 +71,8 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
       .send({ code: 'internal_error', message: 'Something went wrong on the server.' });
   });
 
+  await app.register(fastifyCookie);
+
   app.get(
     '/api/v1/health',
     {
@@ -74,6 +82,8 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
     },
     () => Promise.resolve({ status: 'ok' as const, protocol: PROTOCOL_VERSION }),
   );
+
+  registerSetupRoutes(app, options.db, options.config);
 
   if (options.clientDir !== undefined) {
     await app.register(fastifyStatic, { root: options.clientDir, wildcard: false });
