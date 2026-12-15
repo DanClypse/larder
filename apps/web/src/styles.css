@@ -1,0 +1,117 @@
+/* Larder base styles. Colors meet WCAG 2.2 AA contrast; focus is always visible (2.4.11). */
+:root {
+  color-scheme: light dark;
+  --text: #1b1b1b;
+  --background: #ffffff;
+  --muted: #4a4a4a;
+  --border: #6b6b6b;
+  --accent: #0b5cad;
+  --accent-text: #ffffff;
+  --error: #b3261e;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--background);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text: #f2f2f2;
+    --background: #161616;
+    --muted: #c4c4c4;
+    --border: #9a9a9a;
+    --accent: #8ab8f0;
+    --accent-text: #0d0d0d;
+    --error: #ffb4ab;
+  }
+}
+
+body {
+  margin: 0;
+}
+
+a {
+  color: var(--accent);
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* React Aria's touch rule for pressable elements, here because inline styles are blocked. */
+[data-react-aria-pressable] {
+  touch-action: pan-x pan-y pinch-zoom;
+}
+
+.app-header {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.app-name {
+  margin: 0;
+  font-weight: 700;
+}
+
+.app-main {
+  max-width: 40rem;
+  padding: 1rem;
+  margin: 0 auto;
+}
+
+.form {
+  display: grid;
+  gap: 1rem;
+}
+
+.form .react-aria-TextField {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.form input {
+  min-height: 2.75rem;
+  padding: 0 0.5rem;
+  font: inherit;
+  color: inherit;
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.form input[aria-invalid='true'] {
+  border-color: var(--error);
+}
+
+.form [slot='description'] {
+  color: var(--muted);
+}
+
+.form .react-aria-FieldError,
+.form-error {
+  color: var(--error);
+}
+
+.form-error:empty {
+  display: none;
+}
+
+.form button {
+  justify-self: start;
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--accent-text);
+  background: var(--accent);
+  border: 0;
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
