@@ -21,6 +21,7 @@
     "check:kit": "npm run lint && npm run format:check && npm run check:text && npm run test:kit",
     "typecheck": "tsc --build packages/domain packages/domain/test apps/server apps/server/test apps/web e2e",
     "build": "npm run typecheck && npm run build --workspace @larder/web",
+    "build:app": "tsc --build packages/domain apps/server apps/web && npm run build --workspace @larder/web",
     "test": "npm run test --workspaces --if-present",
     "test:e2e": "playwright test --config e2e/playwright.config.ts",
     "check:project": "npm run build && npm test",
