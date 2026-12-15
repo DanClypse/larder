@@ -53,6 +53,21 @@ jobs:
       - run: npm run build
       - run: npm run test:e2e
 
+  # The Docker image for each architecture, with the smoke test of scripts/docker-smoke.sh
+  # (AC-66, RISK-14). arm64 runs under QEMU emulation.
+  docker:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [linux/amd64, linux/arm64]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-qemu-action@v4
+      - uses: docker/setup-buildx-action@v4
+      - run: docker buildx build --platform ${{ matrix.platform }} --load --tag larder:smoke .
+      - run: scripts/docker-smoke.sh larder:smoke ${{ matrix.platform }}
+
   # The PR title and body become the squash commit on main, so they follow the commit rules.
   pr-meta:
     if: github.event_name == 'pull_request'
