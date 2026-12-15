@@ -79,7 +79,7 @@ The same records as the server sends them, the outbox (operations not yet acknow
 - **Pull:** the client asks for changes after its `seq` and gets the current state of every changed record, plus deletions. It replaces its copies, then re-applies the operations still in its outbox on top (rebase). The server is the only order, so all devices converge once their outboxes are empty (AC-48).
 - **Notification:** an open client holds a Server-Sent Events stream per household; the server sends the new `seq` after each push, and the client pulls. Without the stream the client pulls every 30 seconds while visible and on `online` events (AC-42).
 - Deleted records stay as tombstones for 180 days. A device whose `seq` is older than the oldest tombstone gets a full snapshot instead of changes; its outbox still applies (AC-49).
-- Removing a member makes every later push and pull of that household return 403 with `membership_removed`; the client then deletes that household's local data (AC-11).
+- **Removed members** (AC-11): every later push and pull of that household returns 403 with `membership_removed`. The device then deletes all of that household's records. Its own rejected outbox operations are the one exception: they stay, shown as a list of unsent changes the person can copy as text or dismiss, and are deleted when dismissed. They hold only what that person typed, so no household data outlives the membership.
 
 ### Requests and errors
 
@@ -91,6 +91,7 @@ The same records as the server sends them, the outbox (operations not yet acknow
 ### Background work
 
 - The reminder job runs once a minute, finds households whose local reminder hour has come and whose items entered the window, and sends at most one push per device per day (AC-51). Expired push subscriptions (404 or 410 from the push service) are deleted.
+- Push messages go to the push service of the device's browser (the endpoint the browser gave at subscription). That is the only outbound traffic besides Open Food Facts, and it exists only on devices that turned notifications on. AC-64's network test runs with lookup and notifications off, the defaults.
 - Open Food Facts lookups go from the server, never from the phone, with only the barcode in the URL and a fixed `User-Agent: Larder/<version>`; results are cached per barcode for 30 days (REQ-SCAN-02, REQ-PRIV-01).
 
 ### Configuration
@@ -99,7 +100,7 @@ Environment variables only: `LARDER_DATA_DIR` (default `/data`), `LARDER_PORT` (
 
 ### Packaging
 
-One Docker image, `node:24-slim` based, built for `linux/amd64` and `linux/arm64` with Docker Buildx. It runs as a non-root user, keeps all state in the `/data` volume, and serves the built client as static files from the same origin as the API.
+One Docker image, `node:24-slim` based (D-15), built for `linux/amd64` and `linux/arm64` with Docker Buildx. It runs as a non-root user, keeps all state in the `/data` volume, and serves the built client as static files from the same origin as the API.
 
 ## Decisions
 
@@ -121,7 +122,7 @@ Choice: Vite 8.4, vite-plugin-pwa 2.0 with `strategies: 'injectManifest'`, `srcD
 
 ### D-05: Operation log with server order, not a CRDT library
 
-Choice: intent operations, applied by the server in one order per household, with the merge rules above. Because: roles must be enforced on the server before a change exists (AC-03), quantity changes must add up (AC-45), and conflicts must keep both values visibly (AC-46, AC-47); one server order gives convergence (AC-48) with no extra dependency. Not used: Automerge or Yjs (documents merge on the client, so a viewer's change already exists everywhere before the server can refuse it, and a whole household history grows without bound); RxDB (replication and conflict plugins needed here are paid); PowerSync or ElectricSQL (need PostgreSQL and an extra service, too heavy for a Raspberry Pi).
+Choice: intent operations, applied by the server in one order per household, with the merge rules above. Because: roles must be enforced on the server before a change exists (AC-03), quantity changes must add up (AC-45), and conflicts must keep both values visibly (AC-46, AC-47); one server order gives convergence (AC-48) with no extra dependency. Not used: Automerge or Yjs (documents merge on the client, so a viewer's change already exists everywhere before the server can refuse it, and a whole household history grows without bound); RxDB (its own replication protocol and conflict handlers, a large dependency for what the operation log does); PowerSync or ElectricSQL (a separate sync service beside the API, too heavy for a Raspberry Pi).
 
 ### D-06: Dexie over IndexedDB
 
@@ -129,19 +130,19 @@ Choice: Dexie 4.4 (Apache 2.0). Because: transactions across the record stores a
 
 ### D-07: Fastify 5 with TypeBox
 
-Choice: Fastify 5.12, `@fastify/type-provider-typebox` 6.3, `typebox` 1.4, `@fastify/cookie` 11.1, `@fastify/static` 11.0. Because: low overhead per request on a Raspberry Pi (REQ-PERF-01), schema validation on every route, and one schema source for types and API docs. Not used: Express (slower, no schemas); NestJS (heavy start up and memory against AC-61); Hono (fine, but fewer maintained plugins for cookies and static files).
+Choice: Fastify 5.12, `@fastify/type-provider-typebox` 6.3 (its peer is `typebox` 1.x), `typebox` 1.4, `@fastify/cookie` 11.1, `@fastify/static` 11.0. Because: low overhead per request on a Raspberry Pi (REQ-PERF-01), schema validation on every route, and one schema source for types and API docs. Not used: Express (no schema validation built in); NestJS (heavy start up and memory against AC-61); Hono (fine, but fewer maintained plugins for cookies and static files).
 
 ### D-08: SQLite through node:sqlite and Kysely
 
-Choice: SQLite in WAL mode through `node:sqlite` (`DatabaseSync`, Node 24, stability 1.2 release candidate) and Kysely 0.29 with a small adapter: Kysely's `SqliteDialect` needs `prepare()` and statements with `reader`, `all()`, `iterate()` and `run()`; `StatementSync` has all of these except `reader`, which the adapter derives from `columns().length > 0`. Because: one file to back up, no database server on a Raspberry Pi (REQ-PLAT-01, REQ-PERF-01), and no native module to compile for arm64. Not used: better-sqlite3 13.2 (native build or prebuilt download per architecture; the fallback if `node:sqlite` changes, since it fits the same adapter); PostgreSQL (a second container and more memory); an ORM such as Prisma (query engine binary, memory).
+Choice: SQLite in WAL mode through `node:sqlite` (`DatabaseSync`; stability 1.2 release candidate since Node 24.15.0) and Kysely 0.29 with a small adapter: Kysely's `SqliteDialect` needs `prepare()` and statements with `reader`, `all()`, `iterate()` and `run()`; `StatementSync` has all of these except `reader`, which the adapter derives from `columns().length > 0`. Because: one file to back up, no database server on a Raspberry Pi (REQ-PLAT-01, REQ-PERF-01), and no native module to compile for arm64. Not used: better-sqlite3 13.2 (native build or prebuilt download per architecture; the fallback if `node:sqlite` changes, since it fits the same adapter); PostgreSQL (a second container and more memory); an ORM such as Prisma (query engine binary, memory).
 
 ### D-09: Barcode reading with the barcode-detector ponyfill, self-hosted
 
-Choice: `barcode-detector` 3.2 (MIT) from `barcode-detector/ponyfill`, formats `ean_13`, `ean_8`, `upc_a`, `upc_e`, with `prepareZXingModule({ overrides: { locateFile } })` pointing at the wasm file served and precached by Larder. Because: the native `BarcodeDetector` is not available in every supported browser (MDN lists it as limited availability), and the ponyfill loads its wasm from jsDelivr by default, which REQ-PRIV-01 forbids. Not used: native `BarcodeDetector` only (fails AC-67 browsers); QuaggaJS (unmaintained).
+Choice: `barcode-detector` 3.2 (MIT) from `barcode-detector/ponyfill`, formats `ean_13`, `ean_8`, `upc_a`, `upc_e`, with `prepareZXingModule({ overrides: { locateFile } })` pointing at the wasm file served and precached by Larder. Because: the native `BarcodeDetector` is not available in every supported browser (MDN lists it as limited availability), and the ponyfill loads its wasm from jsDelivr by default, which REQ-PRIV-01 forbids. Not used: native `BarcodeDetector` only (fails AC-67 browsers); QuaggaJS (last published in 2022). `@ericblade/quagga2` (MIT, maintained) is the alternative the barcode spike tries if the ponyfill misses AC-19.
 
 ### D-10: Web Push implemented with node:crypto
 
-Choice: RFC 8291 encryption and RFC 8292 VAPID in the reminders module, with `node:crypto` (ECDH P-256, HKDF, AES-128-GCM, ES256). Because: opt-in push per device (AC-51, issue #7) and the dependency rule (the `web-push` package is MPL 2.0, issue #9). Not used: `web-push` (license); email (needs SMTP, rejected in #7's default). On iOS, push works only for web apps added to the Home Screen (iOS 16.4 and later); the settings screen says so.
+Choice: RFC 8291 encryption and RFC 8292 VAPID in the reminders module, with `node:crypto` (ECDH P-256, HKDF, AES-128-GCM, ES256), tested against the RFC 8291 example. Because: opt-in push per device (AC-51, issue #7) and the dependency rule (the `web-push` package is MPL 2.0, issue #9). Not used: `web-push` (license); email (needs SMTP, not chosen in #7's default). On iOS, push works only for web apps added to the Home Screen (iOS 16.4 and later); the settings screen says so.
 
 ### D-11: Exact quantities as bigint fractions
 
@@ -153,30 +154,63 @@ Choice: one JSON file with a JSON Schema (draft 2020-12) in `docs/`. Because: op
 
 ### D-13: Tests: Vitest, fast-check, Playwright, axe-core
 
-Choice: Vitest 5.1 for `domain` and `server`; fast-check 4.11 (MIT) for property tests of sync convergence and quantity arithmetic; Playwright 1.66 (Apache 2.0) for end-to-end tests in Chromium, Firefox and WebKit with mobile emulation; `@axe-core/playwright` 4.14 as a development dependency only (MPL 2.0, issue #9); autocannon 9.0 (MIT) for the load test. Because: AC-48 needs generated operation sequences, AC-62 needs an automated WCAG check, and AC-60 needs a repeatable load. Not used: Jest (slower with ESM and TypeScript); k6 (AGPL, separate binary).
+Choice: Vitest 5.1 for `domain` and `server`; fast-check 4.11 (MIT) for property tests of sync convergence and quantity arithmetic; Playwright 1.66 (Apache 2.0) for end-to-end tests; `@axe-core/playwright` 4.14 as a development dependency only (MPL 2.0, issue #9); autocannon 9.0 (MIT) for the load test. Because: AC-48 needs generated operation sequences, AC-62 needs an automated WCAG check, and AC-60 needs a repeatable load. Not used: Jest (slower with ESM and TypeScript); k6 (a separate binary outside npm).
+
+Coverage of AC-67: CI runs the end-to-end tests in Playwright's Chromium, Firefox and WebKit, each also with phone emulation. Those engines are not the browsers people install, so before each release the same flows run by hand on Safari on iOS, Chrome on Android and Edge on desktop, and the release PR lists what ran.
 
 ### D-14: One container, same origin
 
 Choice: the server serves the client, the API and the event stream from one origin and one image. Because: one command to run (AC-66), cookies without cross-site rules, and a strict Content Security Policy that blocks any other host (AC-64). Not used: a separate static file server or CDN (a second container; a third party host).
 
+### D-15: Node.js 24 LTS, tested on 26
+
+Choice: Node.js 24 (LTS "Krypton", 24.24.0 at the time of writing), minimum 24.15.0, in development, CI and the Docker image; CI also runs the tests on Node 26 (LTS "Lithium"). Because: `node:sqlite` is a release candidate from 24.15.0 (D-08), Fastify 5's support table does not list Node 26 yet (RISK-13), and 24 has security support into 2028. Moving the image to 26 is a one line change once CI is green there. Not used: Node 26 now (Fastify support not stated); Node 22 (no `node:sqlite` release candidate).
+
+### Dependency list
+
+Every runtime and development dependency the plan adds. Versions are the minimum; each is pinned in `package-lock.json`.
+
+| Package                                     | Version    | License    | Used by         | Why                                                         |
+| ------------------------------------------- | ---------- | ---------- | --------------- | ----------------------------------------------------------- |
+| `react`, `react-dom`                        | 19.3       | MIT        | web             | D-03                                                        |
+| `react-aria-components`                     | 1.23       | Apache 2.0 | web             | D-03, accessible widgets                                    |
+| `react-router`                              | 8.5        | MIT        | web             | D-03, views and deep links (invites)                        |
+| `dexie`                                     | 4.4        | Apache 2.0 | web             | D-06                                                        |
+| `barcode-detector`                          | 3.2        | MIT        | web             | D-09 (brings `zxing-wasm` 3.1, MIT)                         |
+| `workbox-window`                            | 7.4        | MIT        | web             | D-04, service worker updates                                |
+| `fastify`                                   | 5.12       | MIT        | server          | D-07                                                        |
+| `@fastify/type-provider-typebox`, `typebox` | 6.3, 1.4   | MIT        | server, domain  | D-07, schemas and types                                     |
+| `@fastify/cookie`, `@fastify/static`        | 11.1, 11.0 | MIT        | server          | D-07, sessions and the built client                         |
+| `kysely`                                    | 0.29       | MIT        | server          | D-08                                                        |
+| `vite`, `@vitejs/plugin-react`              | 8.4, 6.3   | MIT        | web (build)     | D-04; the plugin's other peers are optional and not used    |
+| `vite-plugin-pwa`, `workbox-build`          | 2.0, 7.4   | MIT        | web (build)     | D-04                                                        |
+| `typescript`                                | 6.0.3      | Apache 2.0 | all (build)     | D-02                                                        |
+| `typescript-eslint`                         | 8.76       | MIT        | all (lint)      | D-02, type-aware lint rules                                 |
+| `tsx`                                       | 4.23       | MIT        | server (dev)    | runs the server's TypeScript in development without a build |
+| `vitest`                                    | 5.1        | MIT        | domain, server  | D-13                                                        |
+| `fast-check`                                | 4.11       | MIT        | domain, server  | D-13                                                        |
+| `@playwright/test`                          | 1.66       | Apache 2.0 | e2e             | D-13                                                        |
+| `@axe-core/playwright`                      | 4.14       | MPL 2.0    | e2e (dev only)  | D-13, pending issue #9                                      |
+| `autocannon`                                | 9.0        | MIT        | perf (dev only) | D-13                                                        |
+
 ## Risks
 
-| Id      | Scenario                                                                    | Required behavior                                                                                   | Test                                                    |
-| ------- | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| RISK-01 | Two devices edit the same field offline                                     | One value shown everywhere, the other kept as a conflict copy                                       | AC-46; `domain` property test                           |
-| RISK-02 | A push times out after the server applied it, and the client sends it again | Applied once; the retry gets the stored result                                                      | `server` sync test: repeated operation id               |
-| RISK-03 | Concurrent uses take a lot below zero                                       | Quantity zero, the excess kept as a conflict copy                                                   | `domain` test; AC-45                                    |
-| RISK-04 | Delete on one device, edit on another                                       | Record kept, marked for confirmation                                                                | AC-47                                                   |
-| RISK-05 | Safari deletes site storage after days without use, losing the outbox       | Ask for persistent storage; show pending changes and urge installing when storage is not persistent | Playwright WebKit test of the warning; manual iOS check |
-| RISK-06 | A cached old client talks to a newer server                                 | 426 "update needed", outbox kept, service worker updates the app                                    | `server` test: old protocol version                     |
-| RISK-07 | A person reads or changes another household's data by id                    | 404, nothing changed                                                                                | AC-68, per route                                        |
-| RISK-08 | A viewer or removed member pushes changes from an offline device            | Rejected with a reason; the device keeps them visible and can export them as text                   | AC-03, AC-11                                            |
-| RISK-09 | Any third party request at runtime (wasm, fonts, analytics in a dependency) | Blocked by Content Security Policy and caught by the network test                                   | AC-64                                                   |
-| RISK-10 | A large or hostile import file                                              | Size limit (50 MB), schema validation before any write, one transaction                             | AC-58                                                   |
-| RISK-11 | Password guessing                                                           | Per-account throttle and slow hashing                                                               | AC-10, AC-69                                            |
-| RISK-12 | `node:sqlite` API changes before it is stable                               | Only the adapter changes; better-sqlite3 fits the same adapter                                      | `server` db adapter tests                               |
-| RISK-13 | Fastify 5's support table names Node 20 and 22, Larder runs Node 24         | CI runs every test on Node 24; a failure blocks the upgrade                                         | CI `check` job                                          |
-| RISK-14 | Lost data when a container is replaced                                      | All state in `/data`; migrations in one transaction                                                 | AC-66, Docker test in CI                                |
+| Id      | Scenario                                                                    | Required behavior                                                                                                       | Test                                                    |
+| ------- | --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| RISK-01 | Two devices edit the same field offline                                     | One value shown everywhere, the other kept as a conflict copy                                                           | AC-46; `domain` property test                           |
+| RISK-02 | A push times out after the server applied it, and the client sends it again | Applied once; the retry gets the stored result                                                                          | `server` sync test: repeated operation id               |
+| RISK-03 | Concurrent uses take a lot below zero                                       | Quantity zero, the excess kept as a conflict copy                                                                       | `domain` test; AC-45                                    |
+| RISK-04 | Delete on one device, edit on another                                       | Record kept, marked for confirmation                                                                                    | AC-47                                                   |
+| RISK-05 | Safari deletes site storage after days without use, losing the outbox       | Ask for persistent storage; show pending changes and urge installing when storage is not persistent                     | Playwright WebKit test of the warning; manual iOS check |
+| RISK-06 | A cached old client talks to a newer server                                 | 426 "update needed", outbox kept, service worker updates the app                                                        | `server` test: old protocol version                     |
+| RISK-07 | A person reads or changes another household's data by id                    | 404, nothing changed                                                                                                    | AC-68, per route                                        |
+| RISK-08 | A viewer or removed member pushes changes from an offline device            | Rejected with a reason; household records deleted on the device; the person's own unsent changes listed until dismissed | AC-03, AC-11                                            |
+| RISK-09 | Any third party request at runtime (wasm, fonts, analytics in a dependency) | Blocked by Content Security Policy and caught by the network test                                                       | AC-64                                                   |
+| RISK-10 | A large or hostile import file                                              | Size limit (50 MB), schema validation before any write, one transaction                                                 | AC-58                                                   |
+| RISK-11 | Password guessing                                                           | Per-account throttle and slow hashing                                                                                   | AC-10, AC-69                                            |
+| RISK-12 | `node:sqlite` API changes before it is stable                               | Only the adapter changes; better-sqlite3 fits the same adapter                                                          | `server` db adapter tests                               |
+| RISK-13 | Fastify 5's support table names Node 20 and 22, Larder runs Node 24         | CI runs every test on Node 24 and 26; a failure blocks the upgrade                                                      | CI `check` job                                          |
+| RISK-14 | Lost data when a container is replaced                                      | All state in `/data`; migrations in one transaction                                                                     | AC-66, Docker test in CI                                |
 
 ## Budgets
 
