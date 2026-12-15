@@ -20,7 +20,7 @@ A self-hosted household inventory and meal planner. Larder keeps track of what i
 
 ## Status
 
-Larder is in planning. The specification is `docs/SPEC.md` and the design `docs/DESIGN.md`; the roadmap is the repository's GitHub Project and milestones.
+Larder is in development. The specification is [docs/SPEC.md](docs/SPEC.md) and the design [docs/DESIGN.md](docs/DESIGN.md). The roadmap is the [Larder roadmap](https://github.com/users/DanClypse/projects/1) Project, with one milestone per release goal; the first is the walking skeleton.
 
 ## Quick start
 
