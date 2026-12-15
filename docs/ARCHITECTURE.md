@@ -4,12 +4,17 @@ Start here to find your way around the code. Keep this file short and current: i
 
 ## Modules
 
-| Path             | Purpose                                                                  |
-| ---------------- | ------------------------------------------------------------------------ |
-| `src/slugify.js` | Example module. Replace with your own.                                   |
-| `scripts/`       | Project scripts run by npm and Git hooks.                                |
-| `tools/`         | Kit tooling: text style rules, ESLint plugin, kit tests (`tools/test/`). |
-| `.claude/`       | Instructions, skills and hooks for Claude Code.                          |
+npm workspaces, built together by `npm run build` (`tsc --build`, then Vite for the client). The modules each workspace will hold are listed in `docs/DESIGN.md`.
+
+| Path                 | Purpose                                                                                    |
+| -------------------- | ------------------------------------------------------------------------------------------ |
+| `packages/domain/`   | `@larder/domain`: rules shared by server and client, pure TypeScript with no dependencies. |
+| `apps/server/`       | `@larder/server`: the API server on Node.js.                                               |
+| `apps/web/`          | `@larder/web`: the React client, built by Vite into `apps/web/dist`.                       |
+| `tsconfig.base.json` | Strict compiler settings every workspace extends.                                          |
+| `scripts/`           | Project scripts run by npm and Git hooks.                                                  |
+| `tools/`             | Kit tooling: text style rules, ESLint plugin, kit tests (`tools/test/`).                   |
+| `.claude/`           | Instructions, skills and hooks for Claude Code.                                            |
 
 ## Flows
 
