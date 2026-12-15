@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router/dom';
 import { router } from './router.tsx';
+import { registerServiceWorker } from './serviceWorker.ts';
 import './styles.css';
 
 // React Aria adds a <style> element for touch handling unless one with this id exists. The
@@ -21,3 +22,5 @@ createRoot(container).render(
     <RouterProvider router={router} />
   </StrictMode>,
 );
+
+void registerServiceWorker();

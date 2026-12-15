@@ -97,7 +97,9 @@ a {
   display: none;
 }
 
-.form button {
+/* Primary action buttons. */
+.form button,
+.button {
   justify-self: start;
   min-height: 2.75rem;
   padding: 0 1.25rem;
@@ -107,6 +109,19 @@ a {
   background: var(--accent);
   border: 0;
   border-radius: 4px;
+}
+
+.update-prompt:not(:empty) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.update-prompt p {
+  margin: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
