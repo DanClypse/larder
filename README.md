@@ -29,7 +29,9 @@ npm install
 npm run check
 ```
 
-Requires Node.js 24.15 or later (`.nvmrc`). `npm run build` type checks every workspace and builds the client into `apps/web/dist`; `npm run dev --workspace @larder/web` serves the client with live reload.
+Requires Node.js 24.15 or later (`.nvmrc`). `npm run build` type checks every workspace and builds the client into `apps/web/dist`. `node apps/server/dist/main.js` then runs the server, which serves the API and the client on port 8080; `npm run dev --workspace @larder/web` serves the client alone with live reload.
+
+Configuration is by environment variable: `LARDER_DATA_DIR` (default `/data`), `LARDER_PORT` (default `8080`), `LARDER_PUBLIC_URL` (the address people use to reach Larder) and `LARDER_LOG_LEVEL` (default `info`).
 
 ## Project map
 
