@@ -16,3 +16,4 @@ Start here to find your way around the code. Keep this file short and current: i
 Each flow is a Mermaid diagram with a table that maps its nodes to code. How to write one: `.claude/skills/diagrams/SKILL.md`.
 
 - [Contribution flow](flows/contribution.md): issue to release.
+- [Sync](flows/sync.md): a change from one device to every device of the household.
