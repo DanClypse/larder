@@ -67,7 +67,7 @@ git push -u origin HEAD
 gh pr create --base main --title "fix(auth): reject empty email before lookup" --body-file /tmp/pr.md
 ```
 
-PR title: a valid commit header (it becomes the squash commit on `main`). PR body, at most about 6 lines, because it becomes the commit body:
+PR title: a valid commit header (it becomes the squash commit on `main`). PR body, at most 10 lines not counting trailers (the `pr-meta` CI job enforces it), because it becomes the commit body. `Why:` says why in two or three lines; how it works belongs in the code's doc comments:
 
 ```
 Closes #57

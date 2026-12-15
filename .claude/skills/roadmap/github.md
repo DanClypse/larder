@@ -77,5 +77,7 @@ XS under an hour, S up to half a day, M one to two days, L up to a week (split i
 ## Keeping it true
 
 - A task's PR says `Closes #<task>`; GitHub closes it on merge, and the parent shows the progress.
+- GitHub does not close a parent. When the last task of a feature closes, check the feature's acceptance criteria against `main` and close it (`gh issue close <n> --comment "<AC ids> pass on main."`), or add the missing task.
+- When every issue of a milestone is closed and its exit criteria hold, close the milestone and refine the next one into tasks.
 - New bugs: a Bug issue, linked to the feature it breaks with `gh issue edit <feature> --add-sub-issue <bug>` when it belongs to one.
 - Never edit the plan silently: changes of scope, order or dates are reported to the user in the same message as the next plan.

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { checkContent, checkMessage, findProblems } from '../text-style.js';
+import { checkContent, checkMessage, checkPr, findProblems } from '../text-style.js';
 
 const prose = (line) => findProblems(line, { prose: true }).length;
 const code = (line) => findProblems(line, { prose: false }).length;
@@ -66,4 +66,12 @@ test('checks commit messages and requires ! for breaking changes', () => {
   assert.equal(checkMessage('feat: drop v1\n\nBREAKING CHANGE: gone\n').length, 1);
   assert.equal(checkMessage('feat!: drop v1\n\nBREAKING CHANGE: gone\n').length, 0);
   assert.equal(checkMessage('fix: y\n# Please enter - a message\n').length, 0);
+});
+
+test('limits PR descriptions, not counting trailers', () => {
+  const body = (n) => Array.from({ length: n }, (_, i) => `Line ${i + 1}.`).join('\n');
+  const trailers =
+    '\nGenerated with [Claude Code](https://claude.com/claude-code)\n\nCo-authored-by: A <a@b.c>';
+  assert.equal(checkPr(`fix: x\n\n${body(10)}${trailers}\n`).length, 0);
+  assert.equal(checkPr(`fix: x\n\n${body(11)}\n`).length, 1);
 });

@@ -41,6 +41,10 @@ gh label create spike --color fbca04 --description "Timeboxed question for the d
 gh label create question --color d876e3 --description "Needs an answer from a maintainer" --force >/dev/null
 echo "Labels: bug, feature, task, spike, question"
 
+# Required checks: the job names in .github/required-checks.txt.
+checks=$(grep -v '^[[:space:]]*#' .github/required-checks.txt | sed '/^[[:space:]]*$/d' |
+  sed 's/.*/{ "context": "&" }/' | paste -sd, -)
+
 # Ruleset for the default branch.
 bypass='[]'
 if [ "$admin_bypass" = "1" ]; then
@@ -73,7 +77,7 @@ ruleset=$(cat <<EOF
       "parameters": {
         "strict_required_status_checks_policy": true,
         "do_not_enforce_on_create": true,
-        "required_status_checks": [{ "context": "check" }, { "context": "pr-meta" }]
+        "required_status_checks": [$checks]
       }
     }
   ]
@@ -90,7 +94,7 @@ else
   path="repos/$repo/rulesets"
 fi
 if printf '%s' "$ruleset" | gh api --method "$method" "$path" --input - --silent; then
-  echo "Ruleset 'Protect main': PR required, checks must pass on an up-to-date branch, squash only"
+  echo "Ruleset 'Protect main': PR required, these checks must pass on an up-to-date branch: $checks"
 else
   echo "Could not create the ruleset. Private repositories need GitHub Pro, Team or Enterprise for" >&2
   echo "rulesets. Make the repository public, upgrade, or protect main by hand in Settings > Rules." >&2

@@ -13,13 +13,15 @@ This session started before the project's `CLAUDE.md`, skills and hooks existed,
 
 1. Unzip the kit outside the project folder. Copy the contents of `starter/` (hidden files included) into the project root. Never copy the kit folder or the zip into the project.
 2. Read the copied `CLAUDE.md` now. Its rules bind you from this moment.
-3. `git init -b main`, `npm install`, `npm run check`.
+3. Set `name` in `package.json` to the project's id (lowercase, no spaces); release-please names releases after it. Then `git init -b main`, `npm install`, `npm run check`.
 4. Write `CLAUDE.local.md` with the values from the start prompt that belong to this computer only: paths, launcher or tool locations, accounts, local permissions (such as accepting a EULA or using the screen). Git ignores this file. Never put these values in committed files.
-5. `git add -A && git commit -m "chore: initial project setup"`. This commit is the kit unchanged, so later diffs show exactly how it was adapted. It is the only commit allowed on `main`.
+5. `git add -A && git commit -m "chore: initial project setup"`. This commit is the kit unchanged except the name, so later diffs show exactly how it was adapted. It is the only commit allowed on `main`.
 6. Stop. The user signs in to `gh` with Project access (`gh auth login --scopes project`), and either creates the GitHub repository or asks you to (`gh repo create`). Then `git push -u origin main` (allowed once, while the remote has no `main`) and `bash scripts/setup-github.sh`, in that order. Ask before each step.
 7. Tell the user to end the session and start a new one in the project folder. Phase 2 needs the hooks and skills loaded.
 
 ## Phase 2: adaptation (one PR per unit, in this order)
+
+When the stack is still open (the start prompt says "propose"), do unit 1, then the spec and design of the `roadmap` skill, and make units 2 to 5 the first tasks of the walking skeleton milestone for the stack the design chose.
 
 State the plan in at most 5 lines first, as `CLAUDE.md` requires.
 
@@ -38,7 +40,7 @@ State the plan in at most 5 lines first, as `CLAUDE.md` requires.
    - Add build output to `.gitignore`. Add line ending exceptions and binary types to `.gitattributes`. Add the stack's editor extensions to `.vscode/extensions.json`.
    - Remove the JavaScript example (`src/slugify.js`, `test/slugify.test.js`, the usage section of `README.md`, its row in `docs/ARCHITECTURE.md`) unless the project is JavaScript. Keep `eslint.config.js`, `jsconfig.json` and `.claude/rules/javascript.md`: they cover the kit's own JavaScript.
    - Update the commands in `CLAUDE.md` and `CONTRIBUTING.md`.
-3. **`ci: build and test <stack>`**. In `.github/workflows/ci.yml`, add the toolchain setup to the `check` job before `npm run check`. Keep the job names `check` and `pr-meta`: the ruleset requires them. Upload build artifacts if the project has any.
+3. **`ci: build and test <stack>`**. In `.github/workflows/ci.yml`, add the toolchain setup to the `check` job before `npm run check`. Keep the job names `check`, `pr-meta` and `kit-windows`: the ruleset requires them. Every job that must pass before a merge (end-to-end tests, builds for other platforms) goes in `.github/required-checks.txt`; then ask the user to run `bash scripts/setup-github.sh` again, since only they can change repository settings. Upload build artifacts if the project has any.
 4. **`ci(release): version from <file>`**. Point release-please at the stack's version file (stack guide, and the release-please docs). If the release type is not `node`, remove `version` from `package.json`. The manifest's version and the version file must start equal.
 5. **`test: add <stack> test infrastructure`**, if the scaffold did not bring it.
 
@@ -64,3 +66,12 @@ Same as units 2 to 4 for the new language only: a rule file, formatter and linte
 ## Comment checks for other languages
 
 `tools/text-style.js` already checks comments in C-like languages (Java, Kotlin, Rust, C#, C, C++, Go, Swift, JavaScript, TypeScript, shaders), `#` languages (Python, shell, Ruby, TOML, YAML, GDScript, properties), HTML and XML, and Python docstrings. For a language it does not know, add its extension to `COMMENT_SYNTAX` with a test in `tools/test/text-style.test.js`, as its own `chore(kit)` PR.
+
+## Updating the kit in an existing project
+
+When the user provides a newer kit, bring it in as one PR, `chore(kit): update the workflow kit`:
+
+1. Unzip it outside the project. Compare each kit-owned file (listed in `CONTRIBUTING.md`, section "The kit") with the project's copy.
+2. Take the new kit's version, then re-apply the project's own additions: entries in `.claude/required-reading.json` and `.github/required-checks.txt`, extra `lint-staged` entries and scripts in `package.json`, extra CI jobs, project rules and skills.
+3. Merge the kit's changes to `CLAUDE.md` and `CONTRIBUTING.md` into the project's versions by hand; never overwrite them.
+4. `npm run check` passes. If `.github/required-checks.txt` changed, ask the user to run `bash scripts/setup-github.sh` after the merge.

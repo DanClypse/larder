@@ -27,7 +27,8 @@ test('blocks commits and pushes on main', () => {
   blocked('git push origin main');
   blocked('git push -u origin feat/x:main');
   blocked('git push origin refs/heads/main');
-  blocked('git -C . push origin master');
+  // The remote has main, so creating master there is not a first push.
+  blocked(`git -C '${repo}' push origin master`);
 });
 
 test('allows work on a feature branch created in the same command', () => {
