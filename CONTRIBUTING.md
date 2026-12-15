@@ -54,6 +54,33 @@ Stuck or something went wrong: [.claude/skills/git-workflow/recovery.md](.claude
 
 New work starts as an approved spec (`docs/SPEC.md`) and design (`docs/DESIGN.md`), each merged through its own PR. The roadmap lives only in GitHub: milestones are releases, features are parent issues, tasks are their sub-issues (one PR each) with blocked-by links, and a GitHub Project shows them as a board, a roadmap and a backlog. Details: [.claude/skills/roadmap/SKILL.md](.claude/skills/roadmap/SKILL.md).
 
+## Project constraints
+
+These hold for every change. The spec turns each into measurable acceptance criteria.
+
+- **Stack:** TypeScript on Node.js. Frameworks, database layer and sync approach are decided in `docs/DESIGN.md`.
+- **Platforms:** server as a Docker image for Linux x64 and arm64; clients in current desktop and mobile browsers, installable as a web app.
+- **Offline first:** the app works on a phone without a connection and syncs when back online. A sync conflict never loses data.
+- **Performance:** 95% of API requests under 150 ms with 50 concurrent users on a Raspberry Pi 4 class server.
+- **Accessibility:** WCAG 2.2 AA. Rules for UI code: [.claude/rules/accessibility.md](.claude/rules/accessibility.md).
+- **Privacy:** no telemetry. Rules: [.claude/rules/privacy.md](.claude/rules/privacy.md).
+- **Data:** a household's data exports and imports in full, in an open, documented format.
+- **Dependencies:** well maintained, with a permissive license (MIT, BSD, ISC, Apache 2.0 or similar), and justified in `docs/DESIGN.md` before they are added.
+
+## Working on tasks
+
+- Take the open tasks of the current milestone in dependency order (blocked-by links). One task is one branch and one PR.
+- While a PR waits for review, pick an independent task, or stack a dependent one on the open branch (at most 3 deep).
+- Open questions go in an issue labeled `question` that states the default you will use; keep working on unblocked tasks meanwhile.
+- Wait for a maintainer for: repository creation or settings, merges, tags, releases, publishing, license doubts, a requirement change, anything irreversible outside the project, or the same blocker after three different approaches.
+
+## Testing
+
+- Every task carries its tests. A bug fix adds a test that fails without the fix.
+- Test names cite the acceptance criterion (`AC-nn` in `docs/SPEC.md`) or risk (`RISK-nn` in `docs/DESIGN.md`) they cover.
+- What CI cannot run (real devices, offline behavior in a real browser, the Docker image on arm64) runs locally before the PR when possible. Otherwise the PR says what did not run.
+- The PR's `Verify:` line summarizes what ran and passed. Full output goes in a PR comment. Only report results you saw.
+
 ## Commit messages
 
 [Conventional Commits](https://www.conventionalcommits.org), checked by commitlint on every commit and on PR titles.
