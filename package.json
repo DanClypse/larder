@@ -19,9 +19,11 @@
     "check:text": "node scripts/check-text.mjs --all",
     "test:kit": "node --test \"tools/test/*.test.js\"",
     "check:kit": "npm run lint && npm run format:check && npm run check:text && npm run test:kit",
-    "typecheck": "tsc --build packages/domain apps/server apps/web",
+    "typecheck": "tsc --build packages/domain packages/domain/test apps/server apps/server/test apps/web e2e",
     "build": "npm run typecheck && npm run build --workspace @larder/web",
-    "check:project": "npm run build",
+    "test": "npm run test --workspaces --if-present",
+    "test:e2e": "playwright test --config e2e/playwright.config.ts",
+    "check:project": "npm run build && npm test",
     "check": "npm run check:kit && npm run check:project",
     "prepare": "husky"
   },
@@ -38,18 +40,22 @@
     ]
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.0",
     "@types/node": "^24.19.5",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-jsdoc": "^65.8.2",
+    "fast-check": "^4.11.0",
     "globals": "^17.15.0",
     "husky": "^9.1.7",
     "lint-staged": "^17.7.0",
     "prettier": "^3.10.3",
     "typescript": "6.0.3",
-    "typescript-eslint": "^8.76.0"
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
   }
 }

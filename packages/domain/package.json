@@ -3,6 +3,9 @@
   "description": "Rules shared by the Larder server and client: units, quantities, matching, sync operations.",
   "private": true,
   "type": "module",
+  "scripts": {
+    "test": "vitest run"
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",

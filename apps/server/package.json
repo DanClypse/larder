@@ -3,6 +3,9 @@
   "description": "Larder API server: accounts, households, sync, export and reminders.",
   "private": true,
   "type": "module",
+  "scripts": {
+    "test": "vitest run"
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",

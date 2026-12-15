@@ -3,6 +3,8 @@ coverage/
 dist/
 build/
 *.tsbuildinfo
+playwright-report/
+test-results/
 *.log
 .DS_Store
 

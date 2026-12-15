@@ -23,12 +23,13 @@ One time per repository, a maintainer runs `bash scripts/setup-github.sh` (needs
 
 ## Checks
 
-| Command                 | Runs                                                                   |
-| ----------------------- | ---------------------------------------------------------------------- |
-| `npm run check`         | Everything below. CI runs it on every PR.                              |
-| `npm run check:kit`     | ESLint (JavaScript and TypeScript), Prettier, text style, kit tests    |
-| `npm run check:project` | `npm run build`: `tsc --build` of every workspace, then the Vite build |
-| `npm run format`        | Prettier on Markdown, JSON, YAML, JavaScript and TypeScript            |
+| Command                 | Runs                                                                 |
+| ----------------------- | -------------------------------------------------------------------- |
+| `npm run check`         | Everything below. CI runs it on every PR.                            |
+| `npm run check:kit`     | ESLint (JavaScript and TypeScript), Prettier, text style, kit tests  |
+| `npm run check:project` | `npm run build` (`tsc --build`, then Vite), then `npm test` (Vitest) |
+| `npm run test:e2e`      | Playwright end-to-end tests of the built client (CI job `e2e`)       |
+| `npm run format`        | Prettier on Markdown, JSON, YAML, JavaScript and TypeScript          |
 
 ## Workflow
 
