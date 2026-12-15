@@ -51,8 +51,8 @@ Run `git status`, check the branch, `gh pr list --author @me` and the open issue
 ## Commands
 
 - `npm run check`: everything (`check:kit`, then `check:project`). Run before every push.
-- `npm run check:kit`: kit guardrails (ESLint on JavaScript, Prettier, text style, kit tests). Same in every stack.
-- `npm run check:project`: the stack's own build, lint and tests.
+- `npm run check:kit`: kit guardrails (ESLint on JavaScript and TypeScript, Prettier, text style, kit tests). Same in every stack.
+- `npm run check:project`: `npm run build`, which type checks every workspace (`npm run typecheck`, `tsc --build`) and builds the client with Vite.
 - `npm run format`: apply Prettier.
 
 ## Git workflow (hard rules)

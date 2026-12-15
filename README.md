@@ -29,15 +29,7 @@ npm install
 npm run check
 ```
 
-Requires Node.js 22 or later.
-
-## Usage
-
-```js
-import { slugify } from './src/slugify.js';
-
-slugify('Crème Brûlée Recipes!'); // 'creme-brulee-recipes'
-```
+Requires Node.js 24.15 or later (`.nvmrc`). `npm run build` type checks every workspace and builds the client into `apps/web/dist`; `npm run dev --workspace @larder/web` serves the client with live reload.
 
 ## Project map
 

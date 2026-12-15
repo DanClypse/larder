@@ -5,14 +5,15 @@ import eslintConfigPrettier from 'eslint-config-prettier/flat';
 import jsdoc from 'eslint-plugin-jsdoc';
 import { defineConfig, globalIgnores } from 'eslint/config';
 import globals from 'globals';
+import tseslint from 'typescript-eslint';
 import local from './tools/eslint-plugin-local.js';
 
 export default defineConfig([
   // Build output of common stacks (Node, Rust, .NET, Gradle, Python, Minecraft dev runs).
   globalIgnores([
     'node_modules/',
-    'coverage/',
-    'dist/',
+    '**/coverage/',
+    '**/dist/',
     'build/',
     'out/',
     'target/',
@@ -52,8 +53,41 @@ export default defineConfig([
       'local/comment-style': 'error',
     },
   },
+  // TypeScript: type-aware rules (no floating promises, no `any`) and TSDoc without types in braces.
   {
-    files: ['test/**', 'tools/test/**'],
+    files: ['**/*.{ts,tsx,mts,cts}'],
+    extends: [
+      tseslint.configs.strictTypeChecked,
+      tseslint.configs.stylisticTypeChecked,
+      jsdoc.configs['flat/recommended-typescript-error'],
+    ],
+    languageOptions: {
+      parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
+    },
+    rules: {
+      'jsdoc/require-jsdoc': [
+        'error',
+        {
+          publicOnly: true,
+          require: {
+            FunctionDeclaration: true,
+            ArrowFunctionExpression: true,
+            FunctionExpression: true,
+            ClassDeclaration: true,
+            MethodDefinition: true,
+          },
+          contexts: ['TSInterfaceDeclaration', 'TSTypeAliasDeclaration', 'VariableDeclaration'],
+        },
+      ],
+      'jsdoc/require-hyphen-before-param-description': ['error', 'never'],
+    },
+  },
+  {
+    files: ['apps/web/src/**'],
+    languageOptions: { globals: { ...globals.browser } },
+  },
+  {
+    files: ['test/**', 'tools/test/**', '**/*.test.ts', '**/*.test.tsx'],
     rules: { 'jsdoc/require-jsdoc': 'off' },
   },
   eslintConfigPrettier,

@@ -170,28 +170,29 @@ Choice: Node.js 24 (LTS "Krypton", 24.24.0 at the time of writing), minimum 24.1
 
 Every runtime and development dependency the plan adds. Versions are the minimum; each is pinned in `package-lock.json`.
 
-| Package                                     | Version    | License    | Used by         | Why                                                         |
-| ------------------------------------------- | ---------- | ---------- | --------------- | ----------------------------------------------------------- |
-| `react`, `react-dom`                        | 19.3       | MIT        | web             | D-03                                                        |
-| `react-aria-components`                     | 1.23       | Apache 2.0 | web             | D-03, accessible widgets                                    |
-| `react-router`                              | 8.5        | MIT        | web             | D-03, views and deep links (invites)                        |
-| `dexie`                                     | 4.4        | Apache 2.0 | web             | D-06                                                        |
-| `barcode-detector`                          | 3.2        | MIT        | web             | D-09 (brings `zxing-wasm` 3.1, MIT)                         |
-| `workbox-window`                            | 7.4        | MIT        | web             | D-04, service worker updates                                |
-| `fastify`                                   | 5.12       | MIT        | server          | D-07                                                        |
-| `@fastify/type-provider-typebox`, `typebox` | 6.3, 1.4   | MIT        | server, domain  | D-07, schemas and types                                     |
-| `@fastify/cookie`, `@fastify/static`        | 11.1, 11.0 | MIT        | server          | D-07, sessions and the built client                         |
-| `kysely`                                    | 0.29       | MIT        | server          | D-08                                                        |
-| `vite`, `@vitejs/plugin-react`              | 8.4, 6.3   | MIT        | web (build)     | D-04; the plugin's other peers are optional and not used    |
-| `vite-plugin-pwa`, `workbox-build`          | 2.0, 7.4   | MIT        | web (build)     | D-04                                                        |
-| `typescript`                                | 6.0.3      | Apache 2.0 | all (build)     | D-02                                                        |
-| `typescript-eslint`                         | 8.76       | MIT        | all (lint)      | D-02, type-aware lint rules                                 |
-| `tsx`                                       | 4.23       | MIT        | server (dev)    | runs the server's TypeScript in development without a build |
-| `vitest`                                    | 5.1        | MIT        | domain, server  | D-13                                                        |
-| `fast-check`                                | 4.11       | MIT        | domain, server  | D-13                                                        |
-| `@playwright/test`                          | 1.66       | Apache 2.0 | e2e             | D-13                                                        |
-| `@axe-core/playwright`                      | 4.14       | MPL 2.0    | e2e (dev only)  | D-13, accepted for development only in issue #9             |
-| `autocannon`                                | 9.0        | MIT        | perf (dev only) | D-13                                                        |
+| Package                                           | Version           | License    | Used by         | Why                                                         |
+| ------------------------------------------------- | ----------------- | ---------- | --------------- | ----------------------------------------------------------- |
+| `react`, `react-dom`                              | 19.3              | MIT        | web             | D-03                                                        |
+| `react-aria-components`                           | 1.23              | Apache 2.0 | web             | D-03, accessible widgets                                    |
+| `react-router`                                    | 8.5               | MIT        | web             | D-03, views and deep links (invites)                        |
+| `dexie`                                           | 4.4               | Apache 2.0 | web             | D-06                                                        |
+| `barcode-detector`                                | 3.2               | MIT        | web             | D-09 (brings `zxing-wasm` 3.1, MIT)                         |
+| `workbox-window`                                  | 7.4               | MIT        | web             | D-04, service worker updates                                |
+| `fastify`                                         | 5.12              | MIT        | server          | D-07                                                        |
+| `@fastify/type-provider-typebox`, `typebox`       | 6.3, 1.4          | MIT        | server, domain  | D-07, schemas and types                                     |
+| `@fastify/cookie`, `@fastify/static`              | 11.1, 11.0        | MIT        | server          | D-07, sessions and the built client                         |
+| `kysely`                                          | 0.29              | MIT        | server          | D-08                                                        |
+| `vite`, `@vitejs/plugin-react`                    | 8.4, 6.3          | MIT        | web (build)     | D-04; the plugin's other peers are optional and not used    |
+| `vite-plugin-pwa`, `workbox-build`                | 2.0, 7.4          | MIT        | web (build)     | D-04                                                        |
+| `typescript`                                      | 6.0.3             | Apache 2.0 | all (build)     | D-02                                                        |
+| `typescript-eslint`                               | 8.76              | MIT        | all (lint)      | D-02, type-aware lint rules                                 |
+| `@types/node`, `@types/react`, `@types/react-dom` | 24.19, 19.3, 19.3 | MIT        | all (build)     | D-02, D-03; type definitions for Node.js 24 and React       |
+| `tsx`                                             | 4.23              | MIT        | server (dev)    | runs the server's TypeScript in development without a build |
+| `vitest`                                          | 5.1               | MIT        | domain, server  | D-13                                                        |
+| `fast-check`                                      | 4.11              | MIT        | domain, server  | D-13                                                        |
+| `@playwright/test`                                | 1.66              | Apache 2.0 | e2e             | D-13                                                        |
+| `@axe-core/playwright`                            | 4.14              | MPL 2.0    | e2e (dev only)  | D-13, accepted for development only in issue #9             |
+| `autocannon`                                      | 9.0               | MIT        | perf (dev only) | D-13                                                        |
 
 ## Risks
 

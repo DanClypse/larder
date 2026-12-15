@@ -17,18 +17,18 @@ npm install          # also installs the Git hooks in .husky/
 npm run check        # kit checks, then the project's own checks
 ```
 
-Node.js runs the shared tooling (hooks, commit checks, text style) in every project, whatever its language. VS Code: install the recommended extensions when prompted.
+Node.js 24.15 or later (`.nvmrc`) runs the shared tooling and Larder itself. VS Code: install the recommended extensions when prompted.
 
 One time per repository, a maintainer runs `bash scripts/setup-github.sh` (needs the GitHub CLI, `gh auth login`). It sets squash-only merging, deletes merged branches, and adds a ruleset: PRs required, CI must pass on a branch that is up to date with `main`.
 
 ## Checks
 
-| Command                 | Runs                                                                  |
-| ----------------------- | --------------------------------------------------------------------- |
-| `npm run check`         | Everything below. CI runs it on every PR.                             |
-| `npm run check:kit`     | ESLint (JavaScript), Prettier, text style, kit tests in `tools/test/` |
-| `npm run check:project` | The stack's own build, lint and tests                                 |
-| `npm run format`        | Prettier on Markdown, JSON, YAML and JavaScript                       |
+| Command                 | Runs                                                                   |
+| ----------------------- | ---------------------------------------------------------------------- |
+| `npm run check`         | Everything below. CI runs it on every PR.                              |
+| `npm run check:kit`     | ESLint (JavaScript and TypeScript), Prettier, text style, kit tests    |
+| `npm run check:project` | `npm run build`: `tsc --build` of every workspace, then the Vite build |
+| `npm run format`        | Prettier on Markdown, JSON, YAML, JavaScript and TypeScript            |
 
 ## Workflow
 
@@ -127,7 +127,7 @@ Applies to code, comments, docs, commit messages, PRs and issues:
 
 ## Lint and format
 
-Each language uses its own standard formatter and linter, run by `check:project` and on staged files at commit time. For JavaScript: ESLint finds code problems and Prettier formats, joined by `eslint-config-prettier`. Do not add `eslint-plugin-prettier`: formatting is Prettier's job alone. Prettier also formats Markdown, JSON and YAML in every project.
+Each language uses its own standard formatter and linter, run by `npm run check` and on staged files at commit time. For JavaScript and TypeScript: ESLint (with type-aware `typescript-eslint` rules for TypeScript) finds code problems and Prettier formats, joined by `eslint-config-prettier`. Do not add `eslint-plugin-prettier`: formatting is Prettier's job alone. Prettier also formats Markdown, JSON and YAML in every project.
 
 ## Versions and releases
 

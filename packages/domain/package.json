@@ -1,0 +1,12 @@
+{
+  "name": "@larder/domain",
+  "description": "Rules shared by the Larder server and client: units, quantities, matching, sync operations.",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  }
+}

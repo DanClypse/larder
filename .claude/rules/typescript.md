@@ -8,7 +8,7 @@ paths:
 
 # TypeScript conventions
 
-Tooling: Prettier formats; ESLint with `typescript-eslint` finds problems; `tsc --noEmit` type checks in strict mode. All three run in `npm run check:project`, and Prettier and ESLint run on staged files. Never hand-format against the formatter. `.claude/rules/javascript.md` also matches these files; where the two differ for TypeScript, this file wins.
+Tooling: Prettier formats; ESLint with type-aware `typescript-eslint` rules finds problems; `tsc --build` type checks in strict mode (`tsconfig.base.json`). ESLint and Prettier run in `npm run check:kit`, `tsc` in `npm run check:project`, and Prettier and ESLint run on staged files. Never hand-format against the formatter. `.claude/rules/javascript.md` also matches these files; where the two differ for TypeScript, this file wins.
 
 ## TSDoc on every export
 

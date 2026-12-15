@@ -1,26 +1,32 @@
 {
-  "name": "my-project",
+  "name": "larder",
   "version": "0.1.0",
-  "description": "Starter project with a guarded Git workflow for humans and Claude Code.",
+  "description": "Self-hosted household inventory and meal planner, offline first.",
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": ">=24.15.0"
   },
+  "workspaces": [
+    "packages/domain",
+    "apps/server",
+    "apps/web"
+  ],
   "scripts": {
-    "lint": "eslint .",
+    "lint": "eslint --max-warnings=0 .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check:text": "node scripts/check-text.mjs --all",
     "test:kit": "node --test \"tools/test/*.test.js\"",
     "check:kit": "npm run lint && npm run format:check && npm run check:text && npm run test:kit",
-    "test": "node --test \"test/**/*.test.js\"",
-    "check:project": "npm test",
+    "typecheck": "tsc --build packages/domain apps/server apps/web",
+    "build": "npm run typecheck && npm run build --workspace @larder/web",
+    "check:project": "npm run build",
     "check": "npm run check:kit && npm run check:project",
     "prepare": "husky"
   },
   "lint-staged": {
-    "*.{js,mjs,cjs,jsx}": [
+    "*.{js,mjs,cjs,jsx,ts,tsx,mts,cts}": [
       "eslint --fix --max-warnings=0",
       "prettier --write"
     ],
@@ -35,12 +41,15 @@
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
     "@eslint/js": "^10.0.1",
+    "@types/node": "^24.19.5",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-jsdoc": "^65.8.2",
     "globals": "^17.15.0",
     "husky": "^9.1.7",
     "lint-staged": "^17.7.0",
-    "prettier": "^3.10.3"
+    "prettier": "^3.10.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "^8.76.0"
   }
 }
