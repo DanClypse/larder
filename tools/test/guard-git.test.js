@@ -64,6 +64,6 @@ test('allows safe commands', () => {
 test('allows the first push that creates main on an empty remote', () => {
   const empty = mkdtempSync(path.join(tmpdir(), 'guard-empty-'));
   execFileSync('git', ['init', '-q', '--bare', empty]);
-  assert.equal(check(`git push -u ${empty} main`, repo), null);
+  assert.equal(check(`git push -u '${empty}' main`, repo), null);
   blocked('git push -u origin main');
 });
