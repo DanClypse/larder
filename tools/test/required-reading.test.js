@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { globToRegExp, matches, missingReads } from '../../.claude/hooks/required-reading.mjs';
 
-const hook = new URL('../../.claude/hooks/required-reading.mjs', import.meta.url).pathname;
+const hook = fileURLToPath(new URL('../../.claude/hooks/required-reading.mjs', import.meta.url));
 
 test('globs match project paths', () => {
   assert.ok(globToRegExp('docs/SPEC.md').test('docs/SPEC.md'));
@@ -65,7 +66,7 @@ test('the hook blocks until every required file was read in full, and again afte
   // A later change to the guide requires reading it again.
   const later = new Date(Date.now() + 5000);
   writeFileSync(path.join(project, 'GUIDE.md'), 'Rules, changed.\n');
-  execFileSync('touch', ['-d', later.toISOString(), path.join(project, 'GUIDE.md')]);
+  utimesSync(path.join(project, 'GUIDE.md'), later, later);
   assert.equal(run('check', write), 2, 'blocked after the file changed');
 });
 
