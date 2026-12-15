@@ -1,0 +1,18 @@
+# Only sources and manifests go into the build context; dependencies and builds are made inside.
+**/node_modules
+**/dist
+**/*.tsbuildinfo
+.git
+.github
+.husky
+.claude
+.local
+.vscode
+docs
+e2e
+tools
+scripts
+**/test
+test-results
+playwright-report
+CLAUDE.local.md

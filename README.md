@@ -33,6 +33,15 @@ Requires Node.js 24.15 or later (`.nvmrc`). `npm run build` type checks every wo
 
 Configuration is by environment variable: `LARDER_DATA_DIR` (default `/data`), `LARDER_PORT` (default `8080`), `LARDER_PUBLIC_URL` (the address people use to reach Larder) and `LARDER_LOG_LEVEL` (default `info`).
 
+With Docker, build and run the image; all data stays in the `larder-data` volume, so a new container on the same volume keeps it:
+
+```bash
+docker build --tag larder .
+docker run -d --name larder -p 8080:8080 -v larder-data:/data larder
+```
+
+`scripts/docker-smoke.sh <image> [platform]` checks an image: health, the client, a non-root user, and data that survives replacing the container.
+
 ## Project map
 
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): modules and flows.
