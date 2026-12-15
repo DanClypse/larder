@@ -40,6 +40,25 @@
     {
       "before": ["Write:**/*.js", "Write:**/*.mjs", "Write:**/*.cjs"],
       "read": [".claude/rules/javascript.md"]
+    },
+    {
+      "before": ["Write:**/*.ts", "Write:**/*.tsx", "Write:**/*.mts", "Write:**/*.cts"],
+      "read": [".claude/rules/typescript.md", ".claude/rules/privacy.md"]
+    },
+    {
+      "before": [
+        "Write:**/*.tsx",
+        "Write:**/*.jsx",
+        "Write:**/*.html",
+        "Write:**/*.css",
+        "Write:**/*.svelte",
+        "Write:**/*.vue"
+      ],
+      "read": [".claude/rules/accessibility.md"]
+    },
+    {
+      "before": ["Write:**/package.json", "Write:**/Dockerfile"],
+      "read": [".claude/rules/privacy.md"]
     }
   ]
 }

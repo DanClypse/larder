@@ -2,6 +2,36 @@
 
 Humans must be able to continue this project without AI. Everything you do follows `CONTRIBUTING.md` (the human version of these rules). If you change a convention, update both files in the same PR.
 
+## Project
+
+Larder is a self-hosted household inventory and meal planner, offline first, for phones and desktops. Who it is for and its fixed constraints: `README.md`. What it does: `docs/SPEC.md`. How it is built: `docs/DESIGN.md`. The plan: milestones, issues and the GitHub Project.
+
+- Stack: TypeScript on Node.js. The web client, API framework, database layer and sync approach are chosen in `docs/DESIGN.md` and nowhere else.
+- Platforms: the server ships as a Docker image for Linux x64 and arm64; clients are current desktop and mobile browsers, installable as a web app.
+- Fixed constraints, each a measurable requirement in the spec: offline first, and sync conflicts never lose data; 95% of API requests under 150 ms with 50 concurrent users on a Raspberry Pi 4 class server; WCAG 2.2 AA; export in an open, documented format; no telemetry.
+- License: MIT. Dependencies: well maintained, with a permissive license (MIT, BSD, ISC, Apache 2.0 or similar), each one justified in `docs/DESIGN.md` before it is added.
+
+## What to work on next
+
+1. No `docs/SPEC.md` on `main`: the spec PR (`roadmap` skill).
+2. No `docs/DESIGN.md` on `main`: the design PR.
+3. No milestones or Project yet: the roadmap in GitHub, walking skeleton first. Its first tasks are `project-setup` Phase 2 units 2 to 5 (scaffold, CI, release version file, test infrastructure) for the stack the design chose.
+4. Otherwise: the open tasks of the current milestone, in dependency order, one task per branch and PR.
+
+## Working on your own
+
+- While PRs wait for review, continue with independent tasks, or stack dependent ones (at most 3 deep).
+- A question for the user: open an issue labeled `question` that states your default, then keep working on unblocked tasks.
+- Stop and wait only for: repository creation or settings, merges, tags, releases, publishing, license doubts, a requirement change, anything irreversible outside the project folder, or the same blocker after three different approaches.
+- Where these files leave a choice open, pick a sensible default and state it in one line in the PR or issue.
+
+## Testing
+
+- Every task carries its tests. A bug fix adds a test that fails without the fix.
+- Test names cite the acceptance criterion (`AC-nn`) or risk (`RISK-nn`) they cover.
+- What CI cannot run (real devices, offline behavior in a real browser, the Docker image on arm64) runs locally before the PR when possible; otherwise the PR says what did not run.
+- The PR's `Verify:` line summarizes what ran and passed; full output goes in a PR comment. Never claim a result you did not see.
+
 ## Lasting instructions live in files
 
 - Anything said only in chat is gone next session. Rules the team keeps go in this file and `CONTRIBUTING.md`; language or domain rules in `.claude/rules/<name>.md` (with `paths`); procedures in `.claude/skills/<name>/SKILL.md`.
