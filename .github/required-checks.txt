@@ -1,0 +1,9 @@
+# Status checks that must pass before a PR can merge into main. One CI job name per line.
+# A matrix job reports one check per entry, written as `<job> (<matrix value>)`.
+# After changing this file, a maintainer runs `bash scripts/setup-github.sh` again.
+check
+pr-meta
+kit-windows
+e2e
+docker (linux/amd64)
+docker (linux/arm64)

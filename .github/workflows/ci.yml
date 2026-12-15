@@ -68,6 +68,18 @@ jobs:
       - run: docker buildx build --platform ${{ matrix.platform }} --load --tag larder:smoke .
       - run: scripts/docker-smoke.sh larder:smoke ${{ matrix.platform }}
 
+  # The kit's own checks on Windows, so hooks and kit tests keep working there.
+  kit-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run check:kit
+
   # The PR title and body become the squash commit on main, so they follow the commit rules.
   pr-meta:
     if: github.event_name == 'pull_request'
@@ -87,8 +99,9 @@ jobs:
           COMMITLINT_BOT: ${{ github.event.pull_request.user.type == 'Bot' }}
         run: |
           printf '%s\n' "$PR_TITLE" | npx --no -- commitlint
-          # Bot PRs (Dependabot) quote upstream release notes, so only their title is checked.
+          # Bot PRs (Dependabot, release-please) quote release notes, so only their title is checked.
+          # Others: commit rules, text style, and a body short enough for the commit on main.
           if [ "$IS_BOT" != "true" ]; then
             printf '%s\n\n%s\n' "$PR_TITLE" "$PR_BODY" > "$RUNNER_TEMP/pr-message.txt"
-            node scripts/check-text.mjs --message "$RUNNER_TEMP/pr-message.txt"
+            node scripts/check-text.mjs --pr "$RUNNER_TEMP/pr-message.txt"
           fi

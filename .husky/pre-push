@@ -1,9 +1,11 @@
-# Block pushes that update main or master. Creating them in an empty remote is allowed.
+# Block pushes that create or update main or master, unless the remote has no branches at all
+# (the first push of a new repository).
+remote_url="$2"
 zero=0000000000000000000000000000000000000000
 while read -r local_ref local_sha remote_ref remote_sha; do
   case "$remote_ref" in
     refs/heads/main | refs/heads/master)
-      if [ "$remote_sha" != "$zero" ]; then
+      if [ "$remote_sha" != "$zero" ] || [ -n "$(git ls-remote --heads "$remote_url" 2>/dev/null || echo unknown)" ]; then
         echo "Pushing to ${remote_ref#refs/heads/} is blocked. Push a branch and open a pull request." >&2
         exit 1
       fi

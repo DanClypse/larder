@@ -73,7 +73,7 @@ Procedures (branch planning, issue and PR templates, syncing, after-merge cleanu
 - `!` marks every breaking change. A `BREAKING CHANGE:` footer may add detail but never replaces `!`.
 - Subject: lowercase, imperative, at most 72 characters, no period. Says what changed.
 - Body only when the why is not obvious: 1 to 3 short lines. Footers: `Closes #N`, `Refs #N`.
-- The PR title becomes the squash commit subject on `main` and the PR description becomes its body. Description: `Closes #N`, `Why:` and `Verify:`, a few lines in all. Full test output, logs and discussion go in PR comments.
+- The PR title becomes the squash commit subject on `main` and the PR description becomes its body. Description: `Closes #N`, `Why:` and `Verify:`, at most 10 lines (CI checks it). Implementation details, full test output, logs and discussion go in PR comments.
 
 ## Writing style (code, comments, docs, commits, PRs, issues)
 

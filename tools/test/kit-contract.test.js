@@ -53,9 +53,26 @@ test('CI job names match the checks the GitHub ruleset requires', () => {
   assert.match(ci, /^ {2}pr-meta:\s*$/mu, 'ci.yml needs a job named pr-meta');
   assert.match(ci, /npm run check\b/u, 'the check job must run npm run check');
   assert.match(ci, /commitlint/u, 'pr-meta must run commitlint on the PR title');
-  const setup = read('scripts/setup-github.sh');
-  assert.match(setup, /"context": "check"/u);
-  assert.match(setup, /"context": "pr-meta"/u);
+  assert.match(ci, /^ {2}kit-windows:\s*$/mu, 'ci.yml needs the kit-windows job');
+  assert.match(ci, /check-text\.mjs --pr/u, 'pr-meta must check the PR description with --pr');
+  assert.match(read('scripts/setup-github.sh'), /required-checks\.txt/u);
+
+  // Every required check is a job in ci.yml, and the kit's three are always required.
+  const required = read('.github/required-checks.txt')
+    .split(/\r?\n/u)
+    .map((line) => line.trim())
+    .filter((line) => line && !line.startsWith('#'));
+  for (const name of ['check', 'pr-meta', 'kit-windows']) {
+    assert.ok(required.includes(name), `.github/required-checks.txt must list ${name}`);
+  }
+  for (const name of required) {
+    const job = name.replace(/ \(.*\)$/u, '');
+    assert.match(
+      ci,
+      new RegExp(`^ {2}${job}:\\s*$`, 'mu'),
+      `required check ${name} has no job in ci.yml`,
+    );
+  }
 });
 
 test('the Claude Code guard hook is registered', () => {

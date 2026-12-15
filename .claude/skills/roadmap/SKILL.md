@@ -23,7 +23,7 @@ In the message where you state your plan, list in at most 7 short lines the cons
 
 - **Walking skeleton first.** The first milestone is the thinnest end-to-end slice that runs in production-like conditions: every layer present, almost no features. It proves the build, CI, release and architecture before features pile up.
 - **Riskiest first.** Unknowns become spikes (timeboxed, throwaway code, findings recorded in the design). Features that depend on an unproven assumption wait for its spike.
-- **Vertical slices.** A task delivers working behavior across the layers it needs, with tests and docs, in one PR of reviewable size (aim for under about 400 changed lines). Never split by layer (all models, then all UI).
+- **Vertical slices.** A task delivers working behavior across the layers it needs, with tests and docs, in one PR of reviewable size (aim for under about 400 changed lines, not counting lock files and generated files). Never split by layer (all models, then all UI).
 - **Outcomes over outputs.** Each feature states the user outcome and the acceptance criteria (`AC-nn`) that prove it.
 - **Rolling wave.** Only the current milestone (Now) is broken into tasks. The next one (Next) has features with sizes. Later stays as features only. Refine Next into tasks when Now is nearly done.
 - **Dependencies are explicit.** Every task that needs another names it as blocked by; nothing relies on issue order alone.

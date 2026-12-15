@@ -264,3 +264,27 @@ export function checkMessage(raw) {
   }
   return problems;
 }
+
+/** Most lines a PR description may have, not counting trailers. It becomes the commit body. */
+export const PR_BODY_MAX_LINES = 10;
+const TRAILER = /^(?:Co-authored-by:|Signed-off-by:|Generated with |-{3,}$)/iu;
+
+/**
+ * Checks a PR title and description as one message: the commit message rules, plus a length
+ * limit on the description, since GitHub copies it into the squash commit on main.
+ * @param {string} raw Title on the first line, then a blank line, then the description.
+ * @returns {{ line: number, column: number, message: string }[]} Problems, 1-based positions.
+ */
+export function checkPr(raw) {
+  const problems = checkMessage(raw);
+  const body = raw.split(/\r?\n/u).slice(1);
+  const lines = body.filter((line) => line.trim() && !TRAILER.test(line.trim())).length;
+  if (lines > PR_BODY_MAX_LINES) {
+    problems.push({
+      line: 2,
+      column: 1,
+      message: `PR description has ${lines} lines; keep it to ${PR_BODY_MAX_LINES} (Closes, Why, Verify) and put details in a PR comment.`,
+    });
+  }
+  return problems;
+}

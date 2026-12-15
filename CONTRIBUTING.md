@@ -19,7 +19,7 @@ npm run check        # kit checks, then the project's own checks
 
 Node.js 24.15 or later (`.nvmrc`) runs the shared tooling and Larder itself. VS Code: install the recommended extensions when prompted.
 
-One time per repository, a maintainer runs `bash scripts/setup-github.sh` (needs the GitHub CLI, `gh auth login`). It sets squash-only merging, deletes merged branches, and adds a ruleset: PRs required, CI must pass on a branch that is up to date with `main`.
+Once per repository, and again whenever `.github/required-checks.txt` changes, a maintainer runs `bash scripts/setup-github.sh` (needs the GitHub CLI, `gh auth login`). It sets squash-only merging, deletes merged branches, and adds a ruleset: PRs required, and the CI jobs listed in `.github/required-checks.txt` must pass on a branch that is up to date with `main`.
 
 ## Checks
 
@@ -42,7 +42,7 @@ The diagram is in [docs/flows/contribution.md](docs/flows/contribution.md).
    git switch -c fix/57-empty-email
    ```
 3. **Commit** small, working steps (format below). Hooks format and check every commit.
-4. **Pull request**: `git push -u origin HEAD`, then open a PR to `main`. Its title follows the commit format. Its description is short (`Closes #N`, `Why:`, `Verify:`) because it becomes the commit body on `main`; put logs and discussion in PR comments. Use a draft PR for early feedback.
+4. **Pull request**: `git push -u origin HEAD`, then open a PR to `main`. Its title follows the commit format. Its description is at most 10 lines (`Closes #N`, `Why:`, `Verify:`; CI checks it) because it becomes the commit body on `main`; put details, logs and discussion in PR comments. Use a draft PR for early feedback.
 5. **Keep it current.** Before review: `git rebase origin/main` and `git push --force-with-lease`. During review: `git merge origin/main` and a normal push.
 6. **Review.** Answer feedback with new commits on the same branch.
 7. **Merge.** A maintainer squash merges. Then everyone: `git switch main && git pull`, delete the branch, start the next change from `main`. Never reuse a merged branch.
@@ -144,17 +144,19 @@ Without write access: fork on GitHub, clone your fork, `git remote add upstream 
 
 Every rule is checked in more than one place, so it holds with or without an AI agent.
 
-| Rule                                        | Claude Code                   | Your machine                           | GitHub                                 |
-| ------------------------------------------- | ----------------------------- | -------------------------------------- | -------------------------------------- |
-| No commits or pushes to `main`              | `.claude/hooks/guard-git.mjs` | `.husky/pre-commit`, `.husky/pre-push` | Ruleset from `scripts/setup-github.sh` |
-| No plain force push, no skipped hooks       | `guard-git.mjs`               |                                        | Ruleset blocks force pushes to `main`  |
-| Commit format, `!` for breaking changes     | `CLAUDE.md`                   | `.husky/commit-msg` (commitlint)       | CI job `pr-meta` checks PR titles      |
-| No en or em dashes, spaced hyphens or emoji | `CLAUDE.md`                   | `commit-msg`, lint-staged, ESLint      | CI jobs `check` and `pr-meta`          |
-| Lint, format, tests                         | `CLAUDE.md`                   | lint-staged on every commit            | CI job `check` on every PR             |
-| Key instructions read before acting         | `required-reading.mjs` hook   |                                        |                                        |
-| These guardrails stay in place              | `project-setup` skill         | `tools/test/kit-contract.test.js`      | CI job `check`                         |
-| Version numbers and changelog               | `release` skill               |                                        | release-please                         |
-| Merging PRs                                 | Asks before `gh pr merge`     |                                        | Squash only, checks required           |
+| Rule                                        | Claude Code                       | Your machine                           | GitHub                                 |
+| ------------------------------------------- | --------------------------------- | -------------------------------------- | -------------------------------------- |
+| No commits or pushes to `main`              | `.claude/hooks/guard-git.mjs`     | `.husky/pre-commit`, `.husky/pre-push` | Ruleset from `scripts/setup-github.sh` |
+| No plain force push, no skipped hooks       | `guard-git.mjs`                   |                                        | Ruleset blocks force pushes to `main`  |
+| Commit format, `!` for breaking changes     | `CLAUDE.md`                       | `.husky/commit-msg` (commitlint)       | CI job `pr-meta` checks PR titles      |
+| Short PR descriptions (10 lines)            | `CLAUDE.md`, `git-workflow` skill |                                        | CI job `pr-meta`                       |
+| Kit works on Windows                        |                                   |                                        | CI job `kit-windows`                   |
+| No en or em dashes, spaced hyphens or emoji | `CLAUDE.md`                       | `commit-msg`, lint-staged, ESLint      | CI jobs `check` and `pr-meta`          |
+| Lint, format, tests                         | `CLAUDE.md`                       | lint-staged on every commit            | CI job `check` on every PR             |
+| Key instructions read before acting         | `required-reading.mjs` hook       |                                        |                                        |
+| These guardrails stay in place              | `project-setup` skill             | `tools/test/kit-contract.test.js`      | CI job `check`                         |
+| Version numbers and changelog               | `release` skill                   |                                        | release-please                         |
+| Merging PRs                                 | Asks before `gh pr merge`         |                                        | Squash only, checks required           |
 
 To change a rule, change it in every column, in `CLAUDE.md` and in this file, in one PR.
 
@@ -163,8 +165,8 @@ To change a rule, change it in every column, in `CLAUDE.md` and in this file, in
 This project started from a Git workflow kit. Its files keep the workflow working in any stack; change them only to improve the workflow itself, in their own PR:
 
 - `.claude/hooks/`, `.claude/settings.json`, `.claude/required-reading.json` (projects add their own rules to it), `.claude/skills/` (`git-workflow`, `roadmap`, `release`, `diagrams`, `project-setup`)
-- `.husky/`, `commitlint.config.js`, `scripts/check-text.mjs`, `scripts/setup-github.sh`
-- `tools/` (text style rules, ESLint plugin, kit tests), the `pr-meta` job in `.github/workflows/ci.yml`
+- `.husky/`, `commitlint.config.js`, `scripts/check-text.mjs`, `scripts/setup-github.sh`, `.github/required-checks.txt` (projects add their own checks to it)
+- `tools/` (text style rules, ESLint plugin, kit tests), the `pr-meta` and `kit-windows` jobs in `.github/workflows/ci.yml`
 - The `check:kit` and `test:kit` scripts in `package.json`
 
 `tools/test/kit-contract.test.js` fails if an adaptation removes one of these guardrails.

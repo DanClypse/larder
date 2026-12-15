@@ -5,13 +5,14 @@
  * Usage:
  *   node scripts/check-text.mjs <file...>        check the given files (used by lint-staged)
  *   node scripts/check-text.mjs --all            check every file tracked by Git
- *   node scripts/check-text.mjs --message <file> check a commit message or PR text
+ *   node scripts/check-text.mjs --message <file> check a commit message
+ *   node scripts/check-text.mjs --pr <file>      check a PR title and description (with length)
  * Exits with 1 when a problem is found.
  */
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { checkContent, checkMessage } from '../tools/text-style.js';
+import { checkContent, checkMessage, checkPr } from '../tools/text-style.js';
 
 // Generated files that the project does not write by hand.
 const SKIPPED_NAMES = new Set([
@@ -47,8 +48,9 @@ function checkFile(file) {
 
 const args = process.argv.slice(2);
 let problems;
-if (args[0] === '--message') {
-  problems = checkMessage(readFileSync(args[1], 'utf8')).map((p) => ({ file: args[1], ...p }));
+if (args[0] === '--message' || args[0] === '--pr') {
+  const check = args[0] === '--pr' ? checkPr : checkMessage;
+  problems = check(readFileSync(args[1], 'utf8')).map((p) => ({ file: args[1], ...p }));
 } else if (args[0] === '--all') {
   const files = execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8' })
     .split('\0')
