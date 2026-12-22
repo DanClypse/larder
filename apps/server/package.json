@@ -19,6 +19,6 @@
     "@larder/domain": "*",
     "fastify": "^5.12.9",
     "kysely": "^0.29.9",
-    "typebox": "^1.4.9"
+    "typebox": "^1.4.10"
   }
 }
